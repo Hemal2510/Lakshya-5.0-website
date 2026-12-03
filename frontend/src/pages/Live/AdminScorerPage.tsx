@@ -513,7 +513,7 @@ export default function AdminScorerPage({ basePath }: { basePath: string }) {
     };
 
     return (
-        <Shell heroImage="/images/frontier-live.jpg">
+        <Shell heroImage="/images/frontier-bg.jpg">
             <main className="px-4 pb-28 pt-12">
                 <div className="mx-auto max-w-4xl">
                     <div className="mb-8 flex flex-wrap items-center justify-between gap-3">

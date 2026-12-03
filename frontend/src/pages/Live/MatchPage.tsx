@@ -18,7 +18,7 @@ export default function MatchPage({ basePath }: { basePath: string }) {
 
     if (loading) {
         return (
-            <Shell heroImage="/images/frontier-live.jpg">
+            <Shell heroImage="/images/frontier-live-bg.jpg">
                 <main className="px-4 pt-24 text-center">
                     <p className="western-serif text-base text-[#ebd096]">Loading Dispatch...</p>
                 </main>
@@ -32,7 +32,7 @@ export default function MatchPage({ basePath }: { basePath: string }) {
                 <main className="px-4 pt-24 text-center">
                     <p className="western-serif text-xl text-[#fdf1d6]">Dispatch record not found.</p>
                     <Link
-                        to={basePath || "/"}
+                        to={"/live"}
                         className="mt-4 inline-block text-[#ebd096] underline hover:text-[#fdf1d6]"
                     >
                         ← Back to frontier schedule
@@ -51,10 +51,10 @@ export default function MatchPage({ basePath }: { basePath: string }) {
                 <div className="mx-auto max-w-3xl">
                     <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex flex-wrap gap-2">
-                            <Link to={basePath || "/"} className="saloon-badge">
+                            <Link to={"/live"} className="saloon-badge">
                                 <span>← SCHEDULE</span>
                             </Link>
-                            <Link to={`${basePath}/sport/${match.sport}`} className="saloon-badge">
+                            <Link to={`/live/sport/${match.sport}`} className="saloon-badge">
                                 <span>
                                     {SPORT_ICONS[match.sport]} {match.sport.toUpperCase()}
                                 </span>

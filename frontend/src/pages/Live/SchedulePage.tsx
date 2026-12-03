@@ -52,7 +52,7 @@ export default function SchedulePage({ basePath }: { basePath: string }) {
     const liveCount = matches.filter((m) => m.status === "live").length;
 
     return (
-        <Shell heroImage="/images/frontier-live.jpg">
+        <Shell>
             <main className="px-4 pb-28 pt-12 sm:pt-16">
                 <div className="mx-auto max-w-3xl">
                     <div className="text-center">

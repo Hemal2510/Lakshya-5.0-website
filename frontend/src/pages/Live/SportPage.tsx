@@ -26,7 +26,7 @@ export default function SportPage({ basePath }: { basePath: string }) {
 
     if (!sport) {
         return (
-            <Shell heroImage="/images/frontier-live.jpg">
+            <Shell heroImage="/images/frontier-live-bg.jpg">
                 <main className="px-4 pt-24 text-center">
                     <p className="western-serif text-xl text-[#fdf1d6]">Arena not found.</p>
                     <Link
@@ -45,7 +45,7 @@ export default function SportPage({ basePath }: { basePath: string }) {
             <main className="px-4 pb-28 pt-12">
                 <div className="mx-auto max-w-3xl">
                     <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-                        <Link to={basePath || "/"} className="saloon-badge">
+                        <Link to={"/live"} className="saloon-badge">
                             <span>← ALL SPORTS SCHEDULE</span>
                         </Link>
                         <ConnectionPill connected={connected} />
@@ -78,7 +78,7 @@ export default function SportPage({ basePath }: { basePath: string }) {
                         {SPORTS.map((s) => (
                             <Link
                                 key={s}
-                                to={`${basePath}/sport/${s}`}
+                                to={`/live/sport/${s}`}
                                 className={`western-serif inline-flex items-center gap-1.5 rounded-sm border px-3.5 py-2 text-[11px] font-bold transition ${s === sport
                                     ? "leather-active"
                                     : "border-[#4a341c] bg-[#140e09]/90 text-[#b59d79] hover:border-[#8c6432] hover:text-[#fdf1d6]"
