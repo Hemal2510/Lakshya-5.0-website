@@ -27,11 +27,11 @@ export default function AppRoutes() {
                     <Route path="/gallery" element={<Gallery />} />
                     <Route path="/team" element={<Team />} />
                     <Route path="/sponsors" element={<Sponsors />} />
-                    <Route path="/live" element={<Live />} />
+                    <Route path="/live/*" element={<Live />} />
                 </Routes>
             </main>
 
             {!hideFooter && <Footer />}
         </div>
     );
-}
+}
