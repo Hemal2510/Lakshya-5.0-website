@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import frontierBackground from "../../assets/frontier-bg.webp";
+import frontierBackground from "../../assets/night-cowboy-hero-uhd.webp";
 import "./HeroSection.css";
 import { Link } from "react-router-dom";
+import LakshyaWordmarkVector from "../../components/shared/LakshyaWordmarkVector";
 
-const DEFAULT_EVENT_TIME = "2027-01-15T09:00:00+05:30"; // 15 Jan 2027, 9:00 AM IST
+const DEFAULT_EVENT_TIME = "2027-01-29T09:00:00+05:30"; // 29 Jan 2027, 9:00 AM IST
 
 type TimeLeft = {
   days: string;
@@ -82,6 +83,42 @@ export default function LakshyaFrontierHero({
   sportsHref = "#sports",
 }: LakshyaFrontierHeroProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => getTimeLeft(eventTime));
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    let animId: number;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      // Relative offset from window center (-1 to 1)
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      // Moving in the direction of the cursor for panoramic feel
+      targetX = nx * 85;
+      targetY = ny * 45;
+    };
+
+    const updateLoop = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      setParallax({
+        x: Math.round(currentX * 100) / 100,
+        y: Math.round(currentY * 100) / 100,
+      });
+      animId = requestAnimationFrame(updateLoop);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    animId = requestAnimationFrame(updateLoop);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      cancelAnimationFrame(animId);
+    };
+  }, []);
 
   useEffect(() => {
     const update = (): void => setTimeLeft(getTimeLeft(eventTime));
@@ -101,7 +138,14 @@ export default function LakshyaFrontierHero({
     <section className="lkh-hero" id="lakshya-home" aria-label="Lakshya 5.0 home">
       {/* Animated scenery layer */}
       <div className="lkh-scene" aria-hidden="true">
-        <img className="lkh-scene-image" src={frontierBackground} alt="" />
+        <img
+          className="lkh-scene-image"
+          src={frontierBackground}
+          alt="Frontier Landscape"
+          style={{
+            transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.12)`,
+          }}
+        />
       </div>
       <div className="lkh-shade" aria-hidden="true" />
 
@@ -140,34 +184,21 @@ export default function LakshyaFrontierHero({
             <img className="lkh-hero-emblem lkh-reveal" src={logoSrc} alt="Lakshya emblem" />
           ) : null}
 
-          <div className="lkh-edition-badge lkh-reveal">
-            <span aria-hidden="true">★</span>
-            <span>FIVE EDITIONS. ONE LEGACY.</span>
-            <span aria-hidden="true">★</span>
-          </div>
+
 
           <p className="lkh-overline lkh-reveal lkh-delay-1">
             THE FRONTIER IS YOURS TO CLAIM
           </p>
 
           
-<h1 className="lkh-brand-title lkh-reveal lkh-delay-1">
-  <span className="lkh-brand-name">LAKSHYA</span>
-  <span className="lkh-brand-version">5.0</span>
-</h1>
-
-<div
-  className="lkh-brand-divider lkh-reveal lkh-delay-2"
-  aria-hidden="true"
->
-  <span />
-  <b>✥</b>
-  <span />
-</div>
-
-<p className="lkh-brand-tagline lkh-reveal lkh-delay-2">
-  CHASE WHAT LIES BEYOND
-</p>
+          <div
+            className="lkh-brand-wordmark-wrap lkh-reveal lkh-delay-1"
+            role="heading"
+            aria-level={1}
+            aria-label="Lakshya 5.0 - Chase What Lies Beyond"
+          >
+            <LakshyaWordmarkVector className="lkh-vector-wordmark" />
+          </div>
 
 
           <p className="lkh-description lkh-reveal lkh-delay-2">
@@ -182,8 +213,16 @@ export default function LakshyaFrontierHero({
             >
               EXPLORE THE GAMES <span aria-hidden="true">↗</span>
             </Link>
-            <a className="lkh-action lkh-action-secondary" href="#lakshya-countdown">
-              COUNTDOWN <span aria-hidden="true">↓</span>
+            <a
+              className="lkh-action lkh-action-register"
+              href="https://registration.iiti.ac.in/lakshya27/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Register for Lakshya 5.0"
+            >
+              <span className="lkh-register-sparkle" aria-hidden="true">✦</span>
+              <span className="lkh-register-text">REGISTRATION</span>
+              <span className="lkh-register-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -206,7 +245,7 @@ export default function LakshyaFrontierHero({
           </div>
 
           <p className="lkh-countdown-footnote">
-            15 JANUARY 2027 · 09:00 AM IST
+            29 JANUARY 2027 ·
           </p>
         </section>
       </div>

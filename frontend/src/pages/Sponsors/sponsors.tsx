@@ -1,185 +1,217 @@
-import type { CSSProperties } from 'react';
-import './sponsors.css';
+import { useEffect, useState } from "react";
+import sponsorsFrontierBg from "../../assets/sponsors-frontier-bg.jpg";
+import "./sponsors.css";
 
-import { sponsorGroups, titlePartner } from './sponsorsData';
-import type { Sponsor, SponsorGroup } from './sponsorsData';
+/* ============================================================
+   LAKSHYA 5.0 - OUR PAST SPONSORS & PARTNERS
+   ────────────────────────────────────────────────────────────
+   • Clean, minimal Western Hero: "OUR PAST SPONSORS"
+   • All past sponsors treated with equal prominence in a unified grid
+   • Western corner-notched cards with high-prominence logo badges
+   ============================================================ */
 
-import heroAthlete from './assets/hero-athlete-bg.jpg';
-import titlePartnerTrack from './assets/title-partner-bg.jpg';
-import ctaSprinter from './assets/cta-sprinter-bg.jpg';
-
-type SponsorPageStyle = CSSProperties & {
-  '--hero-image'?: string;
-  '--title-track-image'?: string;
-  '--cta-image'?: string;
+export type Sponsor = {
+  name: string;
+  role: string;
+  logo: string;
+  website?: string;
+  description?: string;
 };
 
-function SponsorWordmark({ sponsor }: { sponsor: Sponsor }) {
-  switch (sponsor.logoKey) {
-    case 'adidas':
-      return (
-        <span className="sponsor-wordmark wordmark-adidas" aria-label={sponsor.name}>
-          <span className="adidas-mark" aria-hidden="true"><i /><i /><i /></span>
-          <span className="adidas-name">adidas</span>
-        </span>
-      );
-    case 'redbull':
-      return (
-        <span className="sponsor-wordmark wordmark-redbull" aria-label={sponsor.name}>
-          <span className="redbull-mark" aria-hidden="true"><i /><b>★</b><i /></span>
-          <span>Red Bull</span>
-        </span>
-      );
-    case 'sbi':
-      return (
-        <span className="sponsor-wordmark wordmark-sbi" aria-label={sponsor.name}>
-          <span className="sbi-mark" aria-hidden="true"><i /></span><span>SBI</span>
-        </span>
-      );
-    case 'bisleri':
-      return <span className="sponsor-wordmark wordmark-bisleri">Bisleri</span>;
-    case 'decathlon':
-      return <span className="sponsor-wordmark wordmark-decathlon"><span className="decathlon-mark">◉</span> DECATHLON</span>;
-    case 'puma':
-      return <span className="sponsor-wordmark wordmark-puma"><span className="puma-mark" aria-hidden="true">↗</span>PUMA</span>;
-    case 'titan':
-      return <span className="sponsor-wordmark wordmark-titan"><span className="titan-mark" aria-hidden="true">Ψ</span>TITAN</span>;
-    case 'livguard':
-      return <span className="sponsor-wordmark wordmark-livguard">Livguard</span>;
-    case 'nivia':
-      return <span className="sponsor-wordmark wordmark-nivia"><span className="nivia-mark" aria-hidden="true">◆</span>NIVIA</span>;
-    case 'fastup':
-      return <span className="sponsor-wordmark wordmark-fastup">Fast&amp;Up</span>;
-    case 'swiggy':
-      return <span className="sponsor-wordmark wordmark-swiggy"><span className="swiggy-mark" aria-hidden="true">S</span> SWIGGY</span>;
-    case 'jio':
-      return <span className="sponsor-wordmark wordmark-jio"><span>Jio</span></span>;
-    case 'bookmyshow':
-      return <span className="sponsor-wordmark wordmark-bookmyshow">book<span>my</span>show</span>;
-    case 'campus':
-      return <span className="sponsor-wordmark wordmark-campus">campus</span>;
-    default:
-      return <span className="sponsor-wordmark">{sponsor.name}</span>;
-  }
-}
-
-function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
-  return (
-    <a
-      className={`sponsor-card sponsor-card--${sponsor.logoKey}`}
-      href={sponsor.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${sponsor.name} — ${sponsor.role}`}
-    >
-      <span className="sponsor-card__logo"><SponsorWordmark sponsor={sponsor} /></span>
-      <span className="sponsor-card__role">{sponsor.role}</span>
-    </a>
-  );
-}
-
-function PartnerGroup({ group }: { group: SponsorGroup }) {
-  const headingId = `${group.className}-partners-title`;
-
-  return (
-    <section
-      className={`partner-group partner-group--${group.className}`}
-      aria-labelledby={headingId}
-    >
-      <div className="section-heading">
-        <h2 id={headingId}>{group.title}</h2>
-        <span aria-hidden="true" />
-      </div>
-      <div className="partner-grid">
-        {group.sponsors.map((sponsor) => (
-          <SponsorCard key={sponsor.id} sponsor={sponsor} />
-        ))}
-      </div>
-    </section>
-  );
-}
+/* ── Unified Past Sponsors Roster (All Treated Equally) ── */
+const ALL_PAST_SPONSORS: Sponsor[] = [
+  {
+    name: "Plum BodyLovin'",
+    role: "TITLE SPONSOR",
+    logo: "/images/sponsors/sponsor_title.jpg",
+    website: "https://plumgoodness.com/",
+  },
+  {
+    name: "ICICI Bank",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_14.jpg",
+    website: "https://www.icicibank.com/",
+  },
+  {
+    name: "RED BULL",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_9.jpg",
+    website: "https://www.redbull.com/in-en",
+  },
+  {
+    name: "Campa Sure",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_5.jpg",
+  },
+  {
+    name: "Pepero",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_10.jpg",
+  },
+  {
+    name: "ConfirmTkt",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_3.jpg",
+    website: "https://www.confirmtkt.com/",
+  },
+  {
+    name: "Doon Merchandise",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_4.jpg",
+  },
+  {
+    name: "Döner & Gyros",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_13.jpg",
+  },
+  {
+    name: "Beanzy",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_2.png",
+  },
+  {
+    name: "Circuit One",
+    role: "ASSOCIATE SPONSOR",
+    logo: "/images/sponsors/sponsor_8.jpg",
+  },
+];
 
 export default function SponsorsPage() {
-  const heroStyle: SponsorPageStyle = {
-    '--hero-image': `url(${heroAthlete})`,
-  };
-  const titlePartnerStyle: SponsorPageStyle = {
-    '--title-track-image': `url(${titlePartnerTrack})`,
-  };
-  const ctaStyle: SponsorPageStyle = {
-    '--cta-image': `url(${ctaSprinter})`,
-  };
+  const [revealReady, setRevealReady] = useState(false);
+
+  useEffect(() => {
+    setRevealReady(true);
+    const elements = document.querySelectorAll<HTMLElement>(".sponsors-page .sp-reveal");
+
+    if (!("IntersectionObserver" in window)) {
+      elements.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <main className="sponsors-page">
-      <section className="sponsors-hero" style={heroStyle}>
-        <div className="sponsors-hero__inner">
-          <p className="eyebrow">LAKSHYA 5.0 <span>/</span> SPONSORS</p>
-          <h1>
-            <span>GREATNESS</span>
-            <em>NEVER MOVES</em>
-            <span>ALONE.</span>
-          </h1>
-          <p className="sponsors-hero__copy">
-            Every champion has a story.<br />
-            Every great moment has people behind it.<br />
-            To our partners — thank you for believing in<br className="desktop-break" />
-            the power of sport and the spirit of Lakshya.
-          </p>
-          <a className="text-link" href="#partners">
-            EXPLORE OUR PARTNERS <span aria-hidden="true">⟶</span>
-          </a>
-        </div>
-        <span className="hero-light-streak hero-light-streak--one" aria-hidden="true" />
-        <span className="hero-light-streak hero-light-streak--two" aria-hidden="true" />
-      </section>
-
-      <div className="sponsors-content" id="partners">
-        <div className="title-partner-card-wrapper">
-        <section
-          className="title-partner-card"
-          aria-labelledby="title-partner-heading"
-          style={titlePartnerStyle}
-        >
-          <div className="title-partner-card__identity">
-            <p className="eyebrow" id="title-partner-heading">TITLE PARTNER</p>
-            <div className="tata-wordmark" aria-label={titlePartner.name}>
-              <span className="tata-emblem" aria-hidden="true"><i /><b /></span>
-              <span>{titlePartner.name}</span>
-            </div>
-          </div>
-          <span className="title-partner-card__divider" aria-hidden="true" />
-          <div className="title-partner-card__copy">
-            <p>{titlePartner.description}</p>
-            <a
-              className="text-link text-link--small"
-              href={titlePartner.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Website <span aria-hidden="true">⟶</span>
-            </a>
-          </div>
-        </section>
-        </div>
-
-        {sponsorGroups.map((group) => (
-          <PartnerGroup key={group.className} group={group} />
-        ))}
+    <main className={`sponsors-page${revealReady ? " is-reveal-ready" : ""}`}>
+      {/* =========================================================================
+          1. CINEMATIC CANYON HORIZON BACKDROP & ATMOSPHERE
+      ========================================================================= */}
+      <div className="lk-sponsors-scene" aria-hidden="true">
+        <img
+          src={sponsorsFrontierBg}
+          alt="Western Frontier Horizon"
+          className="lk-sponsors-scene-image"
+        />
       </div>
 
-      <section className="sponsors-cta" style={ctaStyle}>
-        <div className="sponsors-cta__inner">
-          <p className="eyebrow">BE A PART OF</p>
-          <h2>THE NEXT <span>·</span><br /><em>CHAPTER.</em></h2>
-          <p className="sponsors-cta__copy">
-            Partner with Lakshya and be a part of a celebration<br className="desktop-break" /> of sport, youth and limitless ambition.
+      <div className="lk-sponsors-atmosphere" aria-hidden="true">
+        <div className="lk-sponsors-light-sweep" />
+        <div className="lk-sponsors-dust" style={{ top: "20%", left: "15%", animationDelay: "0s" }} />
+        <div className="lk-sponsors-dust" style={{ top: "35%", left: "80%", animationDelay: "3s" }} />
+        <div className="lk-sponsors-dust" style={{ top: "55%", left: "22%", animationDelay: "6s" }} />
+        <div className="lk-sponsors-dust" style={{ top: "75%", left: "72%", animationDelay: "1.5s" }} />
+      </div>
+
+      <div className="lk-sponsors-grain" aria-hidden="true" />
+
+      {/* =========================================================================
+          2. CLEAN MINIMAL HERO SECTION
+      ========================================================================= */}
+      <section className="sp-hero">
+        <div className="sp-hero-inner sp-reveal">
+          <div className="sp-hero-ribbon">
+            <span>★ LAKSHYA 5.0 ALLIES ★</span>
+          </div>
+
+          <h1 className="sp-hero-title">OUR PAST SPONSORS</h1>
+
+          <div className="sp-divider">
+            <span className="sp-divider-line" />
+            <span className="sp-divider-star">✥</span>
+            <span className="sp-divider-line right" />
+          </div>
+
+          <p className="sp-hero-subtitle">
+            Honoring the esteemed brands and stalwart partners who powered the glory of Lakshya.
           </p>
-          <a href="mailto:sponsors@lakshya.in" className="outline-button">
-            GET IN TOUCH <span aria-hidden="true">⟶</span>
-          </a>
         </div>
-        <span className="cta-light-streak" aria-hidden="true" />
+      </section>
+
+      {/* =========================================================================
+          3. UNIFIED PAST SPONSORS GRID (ALL TREATED EQUALLY)
+      ========================================================================= */}
+      <section className="sp-associate-section">
+        <div className="sp-grid">
+          {ALL_PAST_SPONSORS.map((sponsor, index) => {
+            const cardContent = (
+              <>
+                {/* 4 Engraved Corner Notches */}
+                <span className="sp-corner sp-corner--tl" aria-hidden="true" />
+                <span className="sp-corner sp-corner--tr" aria-hidden="true" />
+                <span className="sp-corner sp-corner--bl" aria-hidden="true" />
+                <span className="sp-corner sp-corner--br" aria-hidden="true" />
+
+
+                <div className="sp-card-logo-wrap">
+                  <img
+                    src={sponsor.logo}
+                    alt=""
+                    className="sp-card-logo-img"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div className="sp-card-divider" aria-hidden="true" />
+
+                {/* Role & Name */}
+                <div className="sp-card-info">
+                  <span className="sp-card-role">{sponsor.role}</span>
+                  <h4 className="sp-card-name">{sponsor.name}</h4>
+                </div>
+
+                {sponsor.website && (
+                  <span className="sp-card-hover-visit">
+                    VISIT <span>↗</span>
+                  </span>
+                )}
+              </>
+            );
+
+            return sponsor.website ? (
+              <a
+                key={sponsor.name + index}
+                href={sponsor.website}
+                target="_blank"
+                rel="noreferrer"
+                className="sp-card sp-reveal"
+                style={{ animationDelay: `${index * 35}ms` }}
+              >
+                {cardContent}
+              </a>
+            ) : (
+              <div
+                key={sponsor.name + index}
+                className="sp-card sp-reveal"
+                style={{ animationDelay: `${index * 35}ms` }}
+              >
+                {cardContent}
+              </div>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

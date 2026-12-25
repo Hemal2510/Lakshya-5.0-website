@@ -2,7 +2,7 @@ import FireSealBadge from "../../components/teams/FireSealBadge.tsx";
 import TeamInfiniteScroll from "../../components/teams/TeamInfiniteScroll";
 import TeamWheel from "../../components/teams/TeamWheel";
 import { motion } from "framer-motion";
-import frontierBg from "@/assets/frontier-bg.webp";
+import frontierBg from "@/assets/night-cowboy-hero-uhd.webp";
 import "./team.css";
 
 import {
@@ -90,9 +90,6 @@ export default function Team() {
         ----------------------------------------------------------------------- */}
         <section className="w-full flex flex-col items-center mb-20 sm:mb-24">
           <div className="text-center mb-10">
-            <h2 className="lk-section-heading text-lg sm:text-2xl">
-              EXECUTIVE LEADERSHIP
-            </h2>
             <div className="lk-western-divider my-2">
               <span className="lk-western-divider-line" />
               <span className="lk-western-divider-star">★</span>
@@ -156,12 +153,12 @@ export default function Team() {
         </section>
 
         {/* -----------------------------------------------------------------------
-            HEADS OF COMMITTEES (TeamWheel - No Center Logo, Zero Overlap, Burnt Edges)
+            EXECUTIVE DIRECTORS & LEADS (TeamWheel - No Center Logo, Zero Overlap, Burnt Edges)
         ----------------------------------------------------------------------- */}
         <section className="w-full flex flex-col items-center justify-center mb-20 sm:mb-28">
           <div className="text-center mb-10 sm:mb-14">
             <h2 className="lk-section-heading text-xl sm:text-3xl">
-              HEADS OF COMMITTEES
+              HEADS AND CO-HEADS
             </h2>
             <div className="lk-western-divider my-2">
               <span className="lk-western-divider-line" />
@@ -169,12 +166,12 @@ export default function Team() {
               <span className="lk-western-divider-line right" />
             </div>
             <p className="text-[11px] sm:text-xs font-serif italic tracking-[0.22em] text-[#d49b55]/85 uppercase">
-              — DIRECTING COMMITTEES & FRONTIER OPERATIONS —
+              — ORCHESTRATING EXPEDITIONS & FRONTIER OPERATIONS —
             </p>
           </div>
 
           {/* The Spaced Wheel (Desktop Circular Wheel / Mobile Staggered Grid) */}
-          <div className="w-full overflow-x-auto overflow-y-visible flex justify-center py-4">
+          <div className="w-full overflow-hidden flex justify-center py-4 lk-wheel-container">
             <TeamWheel
               members={heads}
               radius={500}

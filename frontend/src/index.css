@@ -3,6 +3,22 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+@font-face {
+  font-family: 'Western Bang Bang';
+  src: url('/fonts/western-bang-bang/WesternBangBang-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Western Bang Bang';
+  src: url('/fonts/western-bang-bang/WesternBangBang-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -21,8 +37,8 @@ body,
 body {
         background:
                 radial-gradient(circle at 50% -20%,
-                        rgba(255, 120, 20, 0.08) 0%,
-                        rgba(255, 90, 0, 0.04) 20%,
+                        rgba(25, 55, 115, 0.16) 0%,
+                        rgba(14, 32, 70, 0.08) 20%,
                         transparent 45%),
 
                 radial-gradient(circle at 50% 20%,
@@ -30,11 +46,11 @@ body {
                         transparent 55%),
 
                 linear-gradient(180deg,
-                        #111111 0%,
-                        #0c0c0c 25%,
-                        #090909 50%,
-                        #060606 75%,
-                        #040404 100%);
+                        #050811 0%,
+                        #080d17 25%,
+                        #0a111c 50%,
+                        #070c14 75%,
+                        #04070c 100%);
 
         background-attachment: fixed;
 }
@@ -357,4 +373,48 @@ body {
 .dotted-grid-bg {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
     background-size: 24px 24px;
+}
+
+/* The document shell keeps decor below navigation. Modal dialogs use the browser top layer. */
+.site-content-layer {
+  position: relative;
+  z-index: 0;
+}
+
+.site-footer-layer {
+  position: relative;
+  z-index: 1;
+}
+
+.site-navigation-layer {
+  z-index: 2;
+}
+
+.site-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+
+.site-modal:not([open]) {
+  display: none;
+}
+
+.site-modal::backdrop {
+  background: transparent;
+}
+
+.site-mobile-menu-shade {
+  position: fixed;
+  inset: 54px 0 0;
+  background: rgb(15 8 3 / 48%);
+  touch-action: none;
 }

@@ -21,7 +21,7 @@ export default function TeamWheel({
           DESKTOP VIEW (lg+): ELEGANT CIRCULAR WHEEL WITH ZERO OVERLAP
       ========================================================================= */}
       <div
-        className="hidden lg:flex relative items-center justify-center overflow-visible"
+        className="hidden xl:flex relative items-center justify-center overflow-visible"
         style={{ width: size, height: size }}
       >
         {/* Outer Orbit Guide Ring */}
@@ -98,12 +98,13 @@ export default function TeamWheel({
       {/* =========================================================================
           RESPONSIVE FALLBACK (Mobile & Tablet < lg): STAGGERED WESTERN GRID
       ========================================================================= */}
-      <div className="grid lg:hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 justify-items-center w-full max-w-5xl px-4 py-6">
+      <div className="grid xl:hidden grid-cols-1 sm:grid-cols-2 min-[900px]:grid-cols-3 gap-x-6 gap-y-4 justify-items-center w-full max-w-5xl px-1 py-3">
         {members.map((member, i) => (
           <div key={member.name ?? i} className="flex justify-center w-full">
             <FireHexBadge
               {...member}
-              scale={0.96}
+              scale={1.23}
+              presentation="grid"
               eyebrow="HEAD OF COMMITTEE"
             />
           </div>

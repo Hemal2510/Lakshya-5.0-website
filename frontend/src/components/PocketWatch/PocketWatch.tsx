@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./PocketWatch.css";
 
 export default function PocketWatch() {
   const pendulumRef = useRef<HTMLDivElement>(null);
   const stringRef = useRef<HTMLDivElement>(null);
-  const [activeLetters, setActiveLetters] = useState<Set<number>>(new Set());
+  const [activeLetter, setActiveLetter] = useState(-3);
   const [secondsAngle, setSecondsAngle] = useState<number>(0);
-  const [settleProgress, setSettleProgress] = useState<number>(0);
   const [isFullySettled, setIsFullySettled] = useState<boolean>(false);
 
   const text = "COMING SOON";
@@ -20,85 +19,96 @@ export default function PocketWatch() {
     return () => clearInterval(timer);
   }, []);
 
-  // Exact Pendulum Physics & Motion Architecture from user's pendulum
-  useEffect(() => {
-    const pendulum = pendulumRef.current;
-    const string = stringRef.current;
-    const container = string?.parentElement;
-    if (!pendulum || !string || !container) return;
+  useLayoutEffect(() => {
+    const watch = pendulumRef.current;
+    const chain = stringRef.current;
+    const stage = chain?.parentElement;
+    if (!watch || !chain || !stage) return;
 
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    const containerHeight = container.clientHeight;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let angle = 0;
+    let velocity = 0;
+    let limit = 0;
+    let previousTime: number | undefined;
+    let settled = false;
+    let lastLetter = -3;
 
-    // Longer chain length (410px on desktop, 300px on mobile)
-    const config = {
-      length: isMobile ? 160 : 220,
-      stringHeight: isMobile
-        ? containerHeight * 0.62
-        : window.innerWidth > 740
-        ? 410
-        : 450,
-      ballSize: isMobile ? 155 : 210, // Big, bold pocket watch
-      ballTop: isMobile ? containerHeight * 0.62 : 410,
-      gravity: 0.52,
-      damping: 0.9985, // Smooth natural oscillation
-    };
+    function draw() {
+      if (!chain) return;
+      chain.style.transform = "rotate(" + (-angle * 180 / Math.PI) + "deg)";
+    }
 
-    string.style.height = `${config.stringHeight}px`;
-    pendulum.style.width = `${config.ballSize}px`;
-    pendulum.style.height = `${config.ballSize}px`;
-    pendulum.style.top = `${config.ballTop}px`;
+    function animate(timestamp: number) {
+      frame = 0;
+      const step = Math.min((timestamp - (previousTime ?? timestamp)) / 16.67, 2);
+      previousTime = timestamp;
+      velocity = (velocity - Math.sin(angle) * .0028 * step) * Math.pow(.995, step);
+      angle = Math.max(-limit, Math.min(limit, angle + velocity * step));
+      draw();
 
-    let animationId: number;
-    let angle = -Math.PI / 3; // -60 degrees initial swing
-    let angularVelocity = 0;
-    let lastTime: number | null = null;
-
-    const animate = (timestamp: number) => {
-      if (!lastTime) lastTime = timestamp;
-      const deltaTime = Math.min((timestamp - lastTime) / 16, 2);
-      lastTime = timestamp;
-
-      const angularAcceleration =
-        (-config.gravity / config.length) * Math.sin(angle);
-
-      angularVelocity += angularAcceleration * deltaTime;
-      angularVelocity *= config.damping;
-      angle += angularVelocity * deltaTime;
-
-      // Transforms the string & the watch in BOTH X and Y axes simultaneously
-      string.style.transform = `rotate(${(angle * 180) / -Math.PI}deg)`;
-
-      // Measure current oscillation energy
-      const currentEnergy = Math.abs(angle) + Math.abs(angularVelocity) * 6;
-      const progress = Math.max(0, Math.min(1, 1 - (currentEnergy / 0.85)));
-      setSettleProgress(progress);
-
-      // Check if settled: triggers 100% full illumination across all letters
-      if (Math.abs(angle) < 0.015 && Math.abs(angularVelocity) < 0.001) {
-        setIsFullySettled(true);
-        setActiveLetters(new Set(Array.from({ length: letters.length }, (_, i) => i)));
-      } else {
-        setIsFullySettled(false);
-
-        const normalizedX = (Math.sin(angle) + 1) / 2;
-        const ballCenter = normalizedX * letters.length;
-        const ballRadius = 1.45;
-
-        const newActiveLetters = new Set<number>();
-        for (let i = 0; i < letters.length; i++) {
-          if (Math.abs(i - ballCenter) <= ballRadius) {
-            newActiveLetters.add(i);
-          }
-        }
-        setActiveLetters(newActiveLetters);
+      const nextLetter = Math.round((.5 + Math.sin(angle) / (2 * Math.sin(limit))) * (letters.length - 1));
+      if (nextLetter !== lastLetter) {
+        lastLetter = nextLetter;
+        setActiveLetter(nextLetter);
       }
+      if (Math.abs(angle) < .012 && Math.abs(velocity) < .001) {
+        angle = 0;
+        draw();
+        settled = true;
+        setIsFullySettled(true);
+      } else {
+        frame = requestAnimationFrame(animate);
+      }
+    }
 
-      animationId = requestAnimationFrame(animate);
+    function sizeWatch(restart = false) {
+      if (!watch || !chain || !stage) return;
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const diameter = Math.min(210, width * .48, height * .49);
+      const length = Math.min(410, height - diameter / 2 - 12);
+      const horizontalTravel = Math.max(0, width / 2 - diameter / 2 - 14);
+      const nextLimit = Math.min(Math.PI / 3, Math.asin(Math.min(1, horizontalTravel / length)));
+      const firstLayout = limit === 0;
+      limit = nextLimit;
+
+      chain.style.height = length + "px";
+      watch.style.width = diameter + "px";
+      watch.style.height = diameter + "px";
+      watch.style.top = length + "px";
+
+      if (reducedMotion.matches || limit < .01) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        angle = 0;
+        settled = true;
+        setIsFullySettled(true);
+      } else {
+        if (firstLayout || restart) {
+          angle = -limit;
+          velocity = 0;
+          previousTime = undefined;
+          settled = false;
+          setIsFullySettled(false);
+        } else {
+          angle = Math.max(-limit, Math.min(limit, angle));
+        }
+        if (!settled && !frame) frame = requestAnimationFrame(animate);
+      }
+      draw();
+    }
+
+    sizeWatch();
+    const observer = new ResizeObserver(() => sizeWatch());
+    observer.observe(stage);
+    const updateMotionPreference = () => sizeWatch(true);
+    reducedMotion.addEventListener("change", updateMotionPreference);
+    return () => {
+      observer.disconnect();
+      reducedMotion.removeEventListener("change", updateMotionPreference);
+      cancelAnimationFrame(frame);
     };
-
-    animationId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationId);
   }, [letters.length]);
 
   return (
@@ -132,7 +142,7 @@ export default function PocketWatch() {
       </div>
 
       {/* Main Pendulum Motion Container - Extended height for longer chain */}
-      <div className="relative w-full max-w-4xl h-[34rem] md:h-[43rem] flex items-start justify-center">
+      <div className="watch-stage">
         {/* Ceiling Iron Anchor Peg */}
         <div className="watch-ceiling-mount" />
 
@@ -196,7 +206,7 @@ export default function PocketWatch() {
           ============================================================== */}
           <div
             ref={pendulumRef}
-            className="absolute rounded-full"
+            className="watch-face absolute rounded-full"
             style={{
               left: "50%",
               transform: "translate(-50%, -50%)",
@@ -629,27 +639,19 @@ export default function PocketWatch() {
             CLEAN "COMING SOON" TEXT REVEAL - WESTERN VINTAGE SERIF & DUST PALETTE
             Glows up gradually as pendulum slows down, 100% lit when it stops!
         ============================================================== */}
-        <div className="coming-soon-letters-row absolute bottom-4 md:bottom-6 w-full flex justify-center items-center">
-          {letters.map((letter, index) => {
-            const isLit = isFullySettled || activeLetters.has(index);
-            const dynamicOpacity = isLit ? 1 : 0.45 + settleProgress * 0.55;
-
-            return (
-              <div
-                key={index}
-                className={`coming-soon-char text-3xl sm:text-5xl md:text-7xl ${
-                  isLit ? "lit" : "dim"
-                }`}
-                style={{
-                  opacity: dynamicOpacity,
-                }}
-              >
-                {letter === " " ? "\u00A0\u00A0" : letter}
-              </div>
-            );
-          })}
-        </div>
       </div>
+
+      <h1 className="coming-soon-letters-row" aria-label={text}>
+        {letters.map((letter, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            className={"coming-soon-char " + (isFullySettled || Math.abs(activeLetter - index) <= 1 ? "lit" : "dim")}
+          >
+            {letter === " " ? "\u00A0" : letter}
+          </span>
+        ))}
+      </h1>
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import { Modal } from "@/components/ui/Modal";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { Camera, X, ChevronLeft, ChevronRight } from "lucide-react";
 import "./Gallery.css";
 
 import photo1 from "../../data/TeamsPhoto/photo1.jpeg";
@@ -31,7 +31,6 @@ import photo24 from "../../data/TeamsPhoto/photo24.jpeg";
 import photo25 from "../../data/TeamsPhoto/photo25.jpeg";
 import photo26 from "../../data/TeamsPhoto/photo26.jpeg";
 import photo27 from "../../data/TeamsPhoto/photo27.jpeg";
-import herobg from "../../data/TeamsPhoto/collage.png";
 import boomtownFrontierBg from "@/assets/gallery-boomtown-bg.jpg";
 
 const photos = [
@@ -46,9 +45,41 @@ const photos = [
 // Natural wall-hanging tilt angles for realistic pinned-to-wood look
 const CARD_TILTS = [-2.8, 2.4, -1.6, 3.1, -2.2, 1.8, -3.2, 2.6, -1.9, 2.9, -2.5, 1.5];
 
+const photoSizes = [
+  [1599, 1066],
+  [900, 1600],
+  [1368, 912],
+  [1599, 1066],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1599, 1066],
+  [1599, 1066],
+  [899, 1599],
+  [1368, 912],
+  [899, 1599],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1368, 912],
+  [1599, 899],
+  [1368, 912],
+  [1368, 912],
+  [900, 1600],
+  [1599, 1066],
+  [1368, 912]
+];
+
 const galleryItems = photos.map((photo, index) => ({
   id: index + 1,
   image: photo,
+  width: photoSizes[index][0],
+  height: photoSizes[index][1],
   numStr: String(index + 1).padStart(2, "0"),
   tilt: CARD_TILTS[index % CARD_TILTS.length],
 }));
@@ -56,39 +87,13 @@ const galleryItems = photos.map((photo, index) => ({
 export default function Gallery() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
-  const handlePrev = useCallback(() => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((prev) => (prev! > 0 ? prev! - 1 : galleryItems.length - 1));
-  }, [selectedPhotoIndex]);
+  function movePhoto(offset: number) {
+    setSelectedPhotoIndex((index) =>
+      index === null ? null : (index + offset + galleryItems.length) % galleryItems.length
+    );
+  }
 
-  const handleNext = useCallback(() => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((prev) => (prev! < galleryItems.length - 1 ? prev! + 1 : 0));
-  }, [selectedPhotoIndex]);
-
-  // Lock body scroll when Lightbox is open so page behind doesn't scroll
-  useEffect(() => {
-    if (selectedPhotoIndex !== null) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
-  }, [selectedPhotoIndex]);
-
-  // Keyboard navigation for Lightbox
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedPhotoIndex === null) return;
-      if (e.key === "Escape") setSelectedPhotoIndex(null);
-      if (e.key === "ArrowLeft") handlePrev();
-      if (e.key === "ArrowRight") handleNext();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhotoIndex, handlePrev, handleNext]);
+  const closePhoto = () => setSelectedPhotoIndex(null);
 
   return (
     <div className="gallery-page relative select-none">
@@ -164,7 +169,11 @@ export default function Gallery() {
         >
           <div className="master-inner-matting">
             <img
-              src={herobg}
+              src="/images/responsive/gallery-collage-1440.webp"
+              srcSet="/images/responsive/gallery-collage-640.webp 640w, /images/responsive/gallery-collage-1440.webp 1440w"
+              sizes="(max-width: 1280px) calc(100vw - 70px), 1210px"
+              width={1440}
+              height={865}
               alt="Lakshya Master Collage Showcase"
               className="master-collage-img"
               loading="eager"
@@ -201,9 +210,17 @@ export default function Gallery() {
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.5, delay: (index % 4) * 0.05 }}
                 style={{ "--card-tilt": `${item.tilt}deg` } as React.CSSProperties}
-                onClick={() => setSelectedPhotoIndex(index)}
                 className="punched-photo-card group"
               >
+                <button
+                  type="button"
+                  className="gallery-photo-trigger"
+                  aria-label={"View Lakshya moment " + item.numStr}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    setSelectedPhotoIndex(index);
+                  }}
+                />
                 {/* Real 3D Iron Railroad Spike / Brass Tack driven into the wall */}
                 <div className="wall-tack-assembly">
                   {/* Puncture hole in paper and wall */}
@@ -220,18 +237,13 @@ export default function Gallery() {
                 <div className="tintype-img-box">
                   <img
                     src={item.image}
+                    width={item.width}
+                    height={item.height}
+                    decoding="async"
                     alt={`Lakshya moment № ${item.numStr}`}
                     loading="lazy"
                     className="tintype-img"
                   />
-
-                  {/* Darkroom Inspect Overlay */}
-                  <div className="tintype-hover-overlay">
-                    <span className="tintype-inspect-badge">
-                      <ZoomIn className="w-3.5 h-3.5 text-[#ffd580]" />
-                      <span>INSPECT PRINT</span>
-                    </span>
-                  </div>
                 </div>
 
                 {/* Bottom Aged Cardstock Caption Plate */}
@@ -252,95 +264,93 @@ export default function Gallery() {
       </div>
 
       {/* =========================================================================
-          SALOON LIGHTBOX MODAL (RENDERED VIA PORTAL TO PREVENT FOOTER/NAV OVERLAP)
+          SALOON LIGHTBOX (NATIVE DIALOG TOP LAYER)
       ========================================================================= */}
-      {typeof document !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {selectedPhotoIndex !== null && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setSelectedPhotoIndex(null)}
-                className="saloon-lightbox-backdrop"
-              >
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0, y: 20 }}
-                  animate={{ scale: 1, opacity: 1, y: 0 }}
-                  exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="saloon-lightbox-card"
+      <AnimatePresence>
+        {selectedPhotoIndex !== null && (
+          <Modal
+            key="gallery-lightbox"
+            className="saloon-lightbox-backdrop"
+            labelledBy="gallery-lightbox-title"
+            onDismiss={closePhoto}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                movePhoto(event.key === "ArrowLeft" ? -1 : 1);
+              }
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="saloon-lightbox-card"
+            >
+              {/* Lightbox Header Bar */}
+              <div className="lightbox-header">
+                <div className="flex items-center gap-2">
+                  <span className="text-[#ffd580]">★</span>
+                  <span id="gallery-lightbox-title" className="lightbox-title">
+                    DISPATCH № {galleryItems[selectedPhotoIndex].numStr} · ARCHIVE INSPECTION
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-modal-focus
+                  aria-label="Close photo"
+                  onClick={closePhoto}
+                  className="lightbox-close-btn"
+                  title="Close (Esc)"
                 >
-                  {/* Lightbox Header Bar */}
-                  <div className="lightbox-header">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[#ffd580]">★</span>
-                      <span className="lightbox-title">
-                        DISPATCH № {galleryItems[selectedPhotoIndex].numStr} · ARCHIVE INSPECTION
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => setSelectedPhotoIndex(null)}
-                      className="lightbox-close-btn"
-                      title="Close (Esc)"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
+                  <X size={18} />
+                </button>
+              </div>
 
-                  {/* Image Viewport with Previous & Next Arrows */}
-                  <div className="lightbox-img-area">
-                    {/* Previous Button */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handlePrev();
-                      }}
-                      className="lightbox-nav-btn prev"
-                      title="Previous Photo (Left Arrow)"
-                    >
-                      <ChevronLeft size={24} />
-                    </button>
+              {/* Image Viewport with Previous & Next Arrows */}
+              <div className="lightbox-img-area">
+                {/* Previous Button */}
+                <button
+                  type="button"
+                  aria-label="Previous photo"
+                  onClick={() => movePhoto(-1)}
+                  className="lightbox-nav-btn prev"
+                  title="Previous Photo (Left Arrow)"
+                >
+                  <ChevronLeft size={24} />
+                </button>
 
-                    {/* Main Full-Size Photo */}
-                    <motion.img
-                      key={selectedPhotoIndex}
-                      src={galleryItems[selectedPhotoIndex].image}
-                      alt={`Lakshya moment ${galleryItems[selectedPhotoIndex].id}`}
-                      initial={{ opacity: 0, scale: 0.97 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.2 }}
-                      className="lightbox-full-img"
-                    />
+                {/* Main Full-Size Photo */}
+                <motion.img
+                  key={selectedPhotoIndex}
+                  src={galleryItems[selectedPhotoIndex].image}
+                  alt={`Lakshya moment ${galleryItems[selectedPhotoIndex].id}`}
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.2 }}
+                  className="lightbox-full-img"
+                />
 
-                    {/* Next Button */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleNext();
-                      }}
-                      className="lightbox-nav-btn next"
-                      title="Next Photo (Right Arrow)"
-                    >
-                      <ChevronRight size={24} />
-                    </button>
-                  </div>
+                {/* Next Button */}
+                <button
+                  type="button"
+                  aria-label="Next photo"
+                  onClick={() => movePhoto(1)}
+                  className="lightbox-nav-btn next"
+                  title="Next Photo (Right Arrow)"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </div>
 
-                  {/* Lightbox Footer Bar */}
-                  <div className="lightbox-footer">
-                    <span>LAKSHYA 5.0 · IIT INDORE DAGUERREOTYPE ARCHIVE</span>
-                    <span className="font-mono text-xs text-[#ffd580] bg-[#3a1d0b] px-2.5 py-0.5 rounded-full border border-[#80451a]">
-                      PRINT {selectedPhotoIndex + 1} OF {galleryItems.length}
-                    </span>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
+              {/* Lightbox Footer Bar */}
+              <div className="lightbox-footer">
+                <span>LAKSHYA 5.0 · IIT INDORE DAGUERREOTYPE ARCHIVE</span>
+              </div>
+            </motion.div>
+          </Modal>
         )}
+      </AnimatePresence>
     </div>
   );
 }

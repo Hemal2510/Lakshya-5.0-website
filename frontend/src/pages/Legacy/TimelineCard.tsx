@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Film } from "lucide-react";
+import { ExternalLink, Film } from "lucide-react";
 import WesternTimelineNode from "./WesternTimelineNode.tsx";
 
-interface TimelineCardProps {
+type TimelineVideo =
+  | { videoId: string; driveFileId?: never }
+  | { driveFileId: string; videoId?: never };
+
+type TimelineCardProps = TimelineVideo & {
   year: string;
   season: number;
   title: string;
   subtitle: string;
   description: string;
   highlights: string[];
-  videoId: string;
   reverse?: boolean;
-}
+};
 
 export default function TimelineCard({
   year,
@@ -22,9 +25,11 @@ export default function TimelineCard({
   description,
   highlights,
   videoId,
+  driveFileId,
   reverse = false,
 }: TimelineCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const driveFileUrl = driveFileId ? `https://drive.google.com/file/d/${driveFileId}` : undefined;
 
   return (
     <motion.div
@@ -55,12 +60,23 @@ export default function TimelineCard({
           {/* Large Video Screen */}
           <div className="theater-screen-wrapper">
             <iframe
-              src={`https://www.youtube.com/embed/${videoId}`}
-              title={title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              src={driveFileUrl ? `${driveFileUrl}/preview` : `https://www.youtube.com/embed/${videoId}`}
+              title={driveFileUrl ? `Lakshya ${season}.0 aftermovie` : title}
+              loading={driveFileUrl ? "lazy" : undefined}
+              allow={driveFileUrl ? "fullscreen" : "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"}
               allowFullScreen
             />
           </div>
+          {driveFileUrl && (
+            <a
+              className="theater-aftermovie-link"
+              href={`${driveFileUrl}/view`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch Aftermovie <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
 

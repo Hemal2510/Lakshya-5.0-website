@@ -60,7 +60,7 @@ const timelineData = [
       "National Prominence & Prestige",
       "Largest Frontier Edition Yet",
     ],
-    videoId: "rSAFSGDltkU",
+    driveFileId: "1yW4D-DCk6IiYnJkL5rySJ4RwmIDUbn8D",
   },
 ];
 
@@ -111,13 +111,7 @@ export default function TimelineSection() {
         {timelineData.map((item, index) => (
           <TimelineCard
             key={item.year}
-            year={item.year}
-            season={item.season}
-            title={item.title}
-            subtitle={item.subtitle}
-            description={item.description}
-            highlights={item.highlights}
-            videoId={item.videoId}
+            {...item}
             reverse={index % 2 !== 0}
           />
         ))}

@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cinzel:wght@500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
 
 :root {
-  --lk-bg: #090c10;
-  --lk-bg-soft: #120d09;
-  --lk-panel: #18110b;
+  --lk-bg: #050811;
+  --lk-bg-soft: #080d18;
+  --lk-panel: #0d1627;
   --lk-gold: #e3b86d;
   --lk-gold-bright: #ffe4aa;
   --lk-gold-dark: #8d5b20;
@@ -24,10 +24,10 @@
   min-height: 100vh;
   color: var(--lk-text);
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(181, 108, 38, 0.18), transparent 45rem),
-    radial-gradient(circle at 12% 35%, rgba(139, 83, 26, 0.08), transparent 30rem),
-    radial-gradient(circle at 88% 65%, rgba(139, 83, 26, 0.08), transparent 30rem),
-    linear-gradient(180deg, #080a0e 0%, #0e0a07 22%, #130d08 48%, #0d0906 80%, #060504 100%);
+    radial-gradient(ellipse at 50% -10%, rgba(25, 55, 115, 0.22), transparent 45rem),
+    radial-gradient(circle at 12% 35%, rgba(18, 38, 78, 0.12), transparent 30rem),
+    radial-gradient(circle at 88% 65%, rgba(18, 38, 78, 0.12), transparent 30rem),
+    linear-gradient(180deg, #050811 0%, #080d17 22%, #0c1220 48%, #080d17 80%, #04070d 100%);
   font-family: var(--lk-sans);
 }
 
@@ -430,6 +430,28 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
+.lk-button--brochure {
+  gap: 10px;
+  color: #f3dfbe;
+  background: linear-gradient(180deg, #222b36, #131922);
+  border-color: #af8a56;
+  box-shadow: inset 0 0 0 2px #141a23, inset 0 0 0 3px rgba(217, 174, 106, 0.19);
+  white-space: nowrap;
+}
+
+.lk-button--brochure svg {
+  color: var(--lk-gold-bright);
+}
+
+.lk-button--brochure:hover {
+  border-color: var(--lk-gold-bright);
+}
+
+.lk-button--brochure:focus-visible {
+  outline: 2px solid var(--lk-gold-bright);
+  outline-offset: 3px;
+}
+
 .lk-button--outline {
   color: var(--lk-gold-bright);
   border-color: var(--lk-line);
@@ -490,7 +512,7 @@
   overflow: hidden;
   border-top: 2px solid rgba(179, 130, 60, 0.45);
   border-bottom: 2px solid rgba(179, 130, 60, 0.45);
-  background: linear-gradient(180deg, #1c1209 0%, #100a06 100%);
+  background: linear-gradient(180deg, #0d1728 0%, #060b14 100%);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -2px 6px rgba(0, 0, 0, 0.7);
 }
 
@@ -632,7 +654,7 @@
   border: 1px solid rgba(208, 153, 71, 0.32);
   border-radius: 999px;
   color: #bdae97;
-  background: rgba(22, 16, 11, 0.7);
+  background: rgba(13, 22, 38, 0.75);
   font-family: var(--lk-serif);
   font-size: 10px;
   font-weight: 700;
@@ -644,7 +666,7 @@
 .lk-filter:hover {
   color: var(--lk-gold-bright);
   border-color: rgba(227, 184, 109, 0.65);
-  background: rgba(35, 23, 14, 0.85);
+  background: rgba(22, 35, 60, 0.85);
 }
 
 .lk-filter.is-active {
@@ -664,7 +686,7 @@
   border: 1px solid rgba(208, 153, 71, 0.35);
   border-radius: 4px;
   color: #c9bba7;
-  background: rgba(18, 12, 8, 0.85);
+  background: rgba(11, 18, 32, 0.85);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
   transition: border-color .22s ease;
 }
@@ -746,7 +768,7 @@
   border: 1px solid rgba(214, 165, 88, 0.28);
   border-radius: 6px;
   text-align: left;
-  background: #160f0a;
+  background: #0b1424;
   isolation: isolate;
   cursor: pointer;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -1112,9 +1134,6 @@
    ========================================================================== */
 
 .lk-modal-backdrop {
-  position: fixed;
-  z-index: 1000;
-  inset: 0;
   display: grid;
   place-items: center;
   overflow-y: auto;
@@ -1128,7 +1147,7 @@
   position: relative;
   display: grid;
   width: min(860px, 100%);
-  max-height: min(720px, calc(100vh - 48px));
+  max-height: min(720px, calc(100dvh - 48px));
   grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
   overflow: auto;
   border: 1px solid rgba(217, 165, 85, 0.55);
@@ -1272,6 +1291,30 @@
   margin-top: 22px;
 }
 
+.lk-sport-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 22px;
+}
+
+.lk-modal-rulebook-btn {
+  flex: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.lk-modal-close-btn {
+  flex: 0 0 auto;
+  min-width: 90px;
+  cursor: pointer;
+}
+
 /* ==========================================================================
    ANIMATIONS
    ========================================================================== */
@@ -1364,7 +1407,7 @@
   .lk-hero-western-title .lk-hero-title-light { font-size: clamp(34px, 9.8vw, 54px); }
   .lk-hero-western-title .lk-hero-title-gold { font-size: clamp(38px, 11vw, 60px); }
   .lk-hero__copy { margin: 18px 0 24px; font-size: 13px; }
-  .lk-hero__actions { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .lk-hero__actions { column-gap: 14px; row-gap: 12px; }
   .lk-button { min-height: 46px; }
   .lk-hero__index { right: 20px; bottom: 24px; }
   .lk-marquee__group { gap: 20px; padding-block: 13px; font-size: 10px; }
@@ -1375,7 +1418,7 @@
   .lk-mobile-break { display: initial; }
   .lk-directory-heading__copy { font-size: 12px; }
   .lk-filter-list { gap: 6px; }
-  .lk-filter { min-height: 35px; padding-inline: 12px; font-size: 9px; }
+  .lk-filter { min-height: 44px; padding-inline: 12px; font-size: 10px; }
   .lk-results-note { align-items: flex-start; flex-direction: column; gap: 7px; font-size: 8.5px; }
   .lk-sport-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .lk-sport-card, .lk-sport-card--featured { grid-column: auto; min-height: 330px; }
@@ -1385,11 +1428,19 @@
   .lk-bottom-heading { font-size: 56px; }
   .lk-bottom-western-seal { display: none; }
   .lk-modal-backdrop { align-items: start; padding: 12px; }
-  .lk-sport-modal { display: block; max-height: calc(100vh - 24px); margin: auto 0; }
+  .lk-sport-modal { display: block; max-height: calc(100dvh - 24px); margin: auto 0; }
   .lk-sport-modal__image-wrap { min-height: 230px; }
   .lk-sport-modal__body { padding: 26px 22px 24px; }
-  .lk-sport-modal__body h2 { font-size: 34px; }
+  .lk-sport-modal__body h2 { font-size: clamp(24px, 7.8vw, 34px); overflow-wrap: anywhere; }
+  .lk-sport-modal__actions .lk-button { padding-inline: 10px; gap: 8px; }
+  .lk-modal-rulebook-btn { white-space: nowrap; }
   .lk-sport-modal__description { margin-bottom: 18px; }
+}
+
+@media (max-height: 480px) {
+  .lk-modal-backdrop { padding: 10px; }
+  .lk-sport-modal { max-height: calc(100dvh - 20px); }
+  .lk-sport-modal__image-wrap { min-height: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1399,4 +1450,38 @@
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* Fee breakdown inside Sport modal */
+.lk-modal-fee-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  margin: -4px 0 12px;
+  background: rgba(14, 10, 6, 0.6);
+  border: 1px dashed rgba(208, 153, 71, 0.32);
+  border-radius: 3px;
+}
+
+.lk-fee-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.lk-fee-item-label {
+  color: rgba(220, 205, 185, 0.85);
+  font-family: var(--lk-sans);
+}
+
+.lk-fee-item-amount {
+  color: #ffe4aa;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
