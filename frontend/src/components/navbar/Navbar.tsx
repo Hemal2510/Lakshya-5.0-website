@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { navItems } from "./navItems";
+import { usePageScrollLock } from "../ui/usePageScrollLock";
 
 /* ============================================================
    WESTERN AUTHENTIC SALOON SIGN NAVBAR
@@ -23,6 +24,29 @@ const BLEED_Y = 13;
 
 export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const menuButton = useRef<HTMLButtonElement>(null);
+    usePageScrollLock(mobileOpen);
+
+    useEffect(() => {
+        if (!mobileOpen) return;
+
+        const desktop = window.matchMedia("(min-width: 48rem)");
+        const closeOnDesktop = () => {
+            if (desktop.matches) setMobileOpen(false);
+        };
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setMobileOpen(false);
+                menuButton.current?.focus({ preventScroll: true });
+            }
+        };
+        desktop.addEventListener("change", closeOnDesktop);
+        document.addEventListener("keydown", closeOnEscape);
+        return () => {
+            desktop.removeEventListener("change", closeOnDesktop);
+            document.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [mobileOpen]);
 
     return (
         <>
@@ -38,7 +62,7 @@ export default function Navbar() {
                 DESKTOP (md+) — Floating Torn Parchment Banner
             ============================================================ */}
             <header
-                className="fixed top-2.5 left-1/2 z-[1000] hidden md:block"
+                className="fixed top-2.5 left-1/2 site-navigation-layer hidden md:block"
                 style={{
                     width: "min(94%, 1240px)",
                     transform: "translateX(-50%)",
@@ -321,7 +345,10 @@ export default function Navbar() {
             {/* ============================================================
                 MOBILE (< md) — Saloon Bar with Drawer
             ============================================================ */}
-            <div className="md:hidden fixed top-0 left-0 right-0 z-[1000]">
+            <div className="md:hidden fixed top-0 left-0 right-0 site-navigation-layer">
+                {mobileOpen && (
+                    <div className="site-mobile-menu-shade" aria-hidden="true" onClick={() => setMobileOpen(false)} />
+                )}
                 {/* Mobile top bar */}
                 <div
                     style={{
@@ -364,16 +391,20 @@ export default function Navbar() {
                     </NavLink>
 
                     <button
+                        ref={menuButton}
+                        type="button"
                         onClick={() => setMobileOpen((v) => !v)}
                         aria-label="Toggle menu"
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-navigation"
                         style={{
                             position: "relative",
                             zIndex: 1,
                             background: "rgba(43,20,6,0.14)",
                             border: "1.5px solid rgba(43,20,6,0.5)",
                             color: "#2b1406",
-                            width: 32,
-                            height: 32,
+                            width: 44,
+                            height: 44,
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
@@ -387,10 +418,15 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile Drawer */}
-                <div
+                <nav
+                    id="mobile-navigation"
+                    aria-label="Mobile navigation"
+                    inert={!mobileOpen}
                     style={{
-                        overflow: "hidden",
-                        maxHeight: mobileOpen ? 460 : 0,
+                        position: "relative",
+                        overflowY: mobileOpen ? "auto" : "hidden",
+                        overscrollBehavior: "contain",
+                        maxHeight: mobileOpen ? "min(460px, calc(100dvh - 54px))" : 0,
                         opacity: mobileOpen ? 1 : 0,
                         transition: "max-height 0.32s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease",
                         background: "linear-gradient(180deg, #3d2314 0%, #220e06 100%)",
@@ -440,7 +476,7 @@ export default function Navbar() {
                             </NavLink>
                         ))}
                     </div>
-                </div>
+                </nav>
             </div>
         </>
     );

@@ -1,0 +1,51 @@
+.tp-sm-wrap {
+  transition: transform 0.38s cubic-bezier(.22,1,.36,1), filter 0.38s ease;
+}
+
+.tp-photo-sm {
+  filter: grayscale(100%) contrast(1.18) brightness(.93) sepia(24%);
+  transition: filter .62s ease, transform .62s cubic-bezier(.22,1,.36,1);
+}
+
+.tp-committee-card--grid .tp-photo-sm {
+  filter: contrast(1.04) brightness(1.03) sepia(14%);
+}
+
+.tp-committee-role {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.tp-btn-sm {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  transition: transform .18s ease, background .18s ease;
+}
+
+.tp-committee-card--grid .tp-btn-sm {
+  flex: 1 1 0;
+  font-size: 10px !important;
+}
+
+.tp-btn-sm:focus-visible {
+  outline: 2px solid #2c1405;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tp-committee-card:not(.tp-committee-card--grid):hover .tp-sm-wrap {
+    transform: translateY(-7px) scale(1.03) rotate(-.5deg);
+    filter: drop-shadow(0 22px 30px rgba(0,0,0,.78)) drop-shadow(0 0 22px rgba(140,70,8,.45));
+  }
+
+  .tp-committee-card:not(.tp-committee-card--grid):hover .tp-photo-sm {
+    filter: grayscale(0%) contrast(1.04) brightness(1.02);
+    transform: scale(1.06);
+  }
+
+  .tp-btn-sm:hover {
+    transform: translateY(-2px);
+    background: rgba(90,46,8,.24) !important;
+  }
+}

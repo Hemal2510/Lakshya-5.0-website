@@ -673,6 +673,35 @@
   overflow: hidden;
 }
 
+.theater-aftermovie-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-top: 1px solid rgba(227, 184, 109, 0.35);
+  background: #211209;
+  color: #f5c879;
+  font-family: var(--lk-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.theater-aftermovie-link:hover,
+.theater-aftermovie-link:focus-visible {
+  background: #342113;
+  color: #ffdf9b;
+}
+
+.theater-aftermovie-link:focus-visible {
+  outline: 2px solid #f5c879;
+  outline-offset: -4px;
+}
+
 .theater-screen-wrapper iframe {
   width: 100%;
   height: 100%;
@@ -1149,10 +1178,6 @@
     min-height: auto;
   }
 
-  .theater-screen-wrapper {
-    min-height: 200px;
-  }
-
   .dispatch-title {
     font-size: 1.35rem;
   }
@@ -1161,9 +1186,23 @@
     font-size: 0.9rem;
   }
 
+  .timeline-content {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
   .year-pill {
-    font-size: 0.78rem;
-    padding: 6px 16px;
+    position: static;
+    max-width: 100%;
+    transform: none;
+    white-space: nowrap;
+    font-size: clamp(.65rem, 2.6vw, .78rem);
+    padding: 6px 12px;
+  }
+
+  .timeline-row:hover .year-pill {
+    transform: none;
   }
 }
 

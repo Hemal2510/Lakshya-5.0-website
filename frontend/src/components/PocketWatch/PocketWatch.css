@@ -3,12 +3,12 @@
 .pocket-watch-page {
   position: relative;
   width: 100%;
-  min-height: calc(100vh - 80px);
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1rem 1rem 2rem;
+  padding: 84px 16px 24px;
   overflow: hidden;
   user-select: none;
   background:
@@ -31,6 +31,25 @@
       #020202 100%
     );
   background-size: 32px 32px, 120px 100%, 100% 100%;
+}
+
+.watch-stage {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: min(100%, 56rem);
+  height: clamp(160px, calc(68svh - 38px), 610px);
+}
+
+@media (max-height: 450px) {
+  .pocket-watch-page {
+    padding: 60px 12px 8px;
+  }
+
+  .watch-stage {
+    height: clamp(112px, calc(100svh - 116px), 320px);
+  }
 }
 
 /* Atmospheric saloon background ambient */
@@ -178,28 +197,23 @@
    COMING SOON TYPOGRAPHY - VINTAGE WESTERN SERIF / DESERT DUST PALETTE
 ========================================================================= */
 .coming-soon-letters-row {
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  max-width: 950px;
-  margin: 1.5rem auto 0;
-  padding: 0 1rem;
-  z-index: 10;
-}
-
-@media (min-width: 640px) {
-  .coming-soon-letters-row {
-    gap: 1rem;
-  }
+  gap: clamp(.05rem, .36vw, .36rem);
+  max-width: 100%;
+  margin: clamp(6px, 2svh, 20px) 0 0;
+  font-size: clamp(1.2rem, min(6.2vw, 9svh), 4.5rem);
+  z-index: 1;
 }
 
 .coming-soon-char {
   display: inline-block;
   font-family: "Cinzel", "Playfair Display", "Georgia", serif;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: clamp(.045em, .23vw, .12em);
   line-height: 1;
   text-transform: uppercase;
   transition: transform 0.25s ease-out,
@@ -225,7 +239,7 @@
 /* Base comfortable reading state - smoothly gains brightness as pendulum settles */
 .coming-soon-char.dim {
   color: #c9ab86;
-  background: linear-gradient(180deg, #e8d5bf 0%, #bda07b 45%, #7a5a36 100%);
+  background: linear-gradient(180deg, #f2dfc4 0%, #d4b086 49%, #ad865d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -233,12 +247,16 @@
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.85);
 }
 
-.coming-soon-space {
-  width: 0.8rem;
-}
+@media (prefers-reduced-motion: reduce) {
+  .pocket-watch-page .dust-mote,
+  .pocket-watch-page .balance-wheel,
+  .pocket-watch-page .gear-drive-main,
+  .pocket-watch-page .gear-escapement {
+    animation: none;
+  }
 
-@media (min-width: 640px) {
-  .coming-soon-space {
-    width: 1.8rem;
+  .pocket-watch-page .coming-soon-char,
+  .pocket-watch-page .watch-ambient-glow {
+    transition: none;
   }
 }

@@ -13,11 +13,11 @@ import photo5 from "../../data/TeamsPhoto/photo5.jpeg";
 import photo6 from "../../data/TeamsPhoto/photo6.jpeg";
 
 const festivalPhotos = [
-  { id: 1, src: "/images/sports1.JPG", title: "Main Athletic Arena", location: "IIT Indore Grounds" },
+  { id: 1, src: "/images/responsive/sports1-1024.webp", srcSet: "/images/responsive/sports1-480.webp 480w, /images/responsive/sports1-1024.webp 1024w", title: "Main Athletic Arena", location: "IIT Indore Grounds" },
   { id: 2, src: photo1, title: "Clash of Titans", location: "Championship Court" },
-  { id: 3, src: "/images/sports2.JPG", title: "Spirit of Champions", location: "Track & Field" },
+  { id: 3, src: "/images/responsive/sports2-1024.webp", srcSet: "/images/responsive/sports2-480.webp 480w, /images/responsive/sports2-1024.webp 1024w", title: "Spirit of Champions", location: "Track & Field" },
   { id: 4, src: photo2, title: "Grit & Glory", location: "Indoor Complex" },
-  { id: 5, src: "/images/sports3.JPG", title: "Unbroken Brotherhood", location: "Arena Central" },
+  { id: 5, src: "/images/responsive/sports3-1024.webp", srcSet: "/images/responsive/sports3-480.webp 480w, /images/responsive/sports3-1024.webp 1024w", title: "Unbroken Brotherhood", location: "Arena Central" },
   { id: 6, src: photo3, title: "Victory Roar", location: "Podium Grounds" },
   { id: 7, src: photo4, title: "The Deciding Point", location: "Battleground East" },
   { id: 8, src: photo5, title: "Forged in Passion", location: "Athletic Circle" },
@@ -226,6 +226,8 @@ export default function About() {
                   <div className="postcard-image-box">
                     <img
                       src={item.src}
+                      srcSet={item.srcSet}
+                      sizes={item.srcSet ? "(max-width: 640px) 75vw, 360px" : undefined}
                       alt={item.title}
                       className="postcard-img"
                       loading="lazy"

@@ -18,10 +18,12 @@ export const CardContainer = ({
                                   children,
                                   className,
                                   containerClassName,
+                                  interactive = true,
                               }: {
     children?: React.ReactNode;
     className?: string;
     containerClassName?: string;
+    interactive?: boolean;
 }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [isMouseEntered, setIsMouseEntered] = useState(false);
@@ -58,9 +60,9 @@ export const CardContainer = ({
             >
                 <div
                     ref={containerRef}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseMove={handleMouseMove}
-                    onMouseLeave={handleMouseLeave}
+                    onMouseEnter={interactive ? handleMouseEnter : undefined}
+                    onMouseMove={interactive ? handleMouseMove : undefined}
+                    onMouseLeave={interactive ? handleMouseLeave : undefined}
                     className={cn(
                         "flex items-center justify-center relative transition-all duration-200 ease-linear",
                         className

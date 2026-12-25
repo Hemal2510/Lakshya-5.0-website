@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import sponsorsFrontierBg from "../../assets/sponsors-frontier-bg.jpg";
-import sponsorsPartnershipBg from "./assets/sponsors-partnership-frontier.jpg";
 import "./sponsors.css";
 
 /* ============================================================
    LAKSHYA 5.0 - OUR PAST SPONSORS & PARTNERS
    ────────────────────────────────────────────────────────────
    • Clean, minimal Western Hero: "OUR PAST SPONSORS"
-   • All 15 past sponsors treated with equal prominence in a unified grid
+   • All past sponsors treated with equal prominence in a unified grid
    • Western corner-notched cards with high-prominence logo badges
-   • Western "Become a Partner" CTA section with interactive Contact Dossier
    ============================================================ */
 
 export type Sponsor = {
@@ -41,18 +39,6 @@ const ALL_PAST_SPONSORS: Sponsor[] = [
     website: "https://www.redbull.com/in-en",
   },
   {
-    name: "DECATHLON",
-    role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_1.png",
-    website: "https://www.decathlon.in/",
-  },
-  {
-    name: "PUMA",
-    role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_2.png",
-    website: "https://in.puma.com/",
-  },
-  {
     name: "Campa Sure",
     role: "ASSOCIATE SPONSOR",
     logo: "/images/sponsors/sponsor_5.jpg",
@@ -76,38 +62,22 @@ const ALL_PAST_SPONSORS: Sponsor[] = [
   {
     name: "Döner & Gyros",
     role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_12.jpg",
+    logo: "/images/sponsors/sponsor_13.jpg",
   },
   {
     name: "Beanzy",
     role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_6.jpg",
+    logo: "/images/sponsors/sponsor_2.png",
   },
   {
     name: "Circuit One",
     role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_7.jpg",
-  },
-  {
-    name: "Elindore",
-    role: "ASSOCIATE SPONSOR",
     logo: "/images/sponsors/sponsor_8.jpg",
-  },
-  {
-    name: "Beverage Partner",
-    role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_13.jpg",
-  },
-  {
-    name: "Campus Partner",
-    role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_11.jpg",
   },
 ];
 
 export default function SponsorsPage() {
   const [revealReady, setRevealReady] = useState(false);
-  const [showContactModal, setShowContactModal] = useState(false);
 
   useEffect(() => {
     setRevealReady(true);
@@ -195,11 +165,10 @@ export default function SponsorsPage() {
                 <span className="sp-corner sp-corner--br" aria-hidden="true" />
 
 
-                {/* Big Prominent Logo Mark */}
                 <div className="sp-card-logo-wrap">
                   <img
                     src={sponsor.logo}
-                    alt={`${sponsor.name} logo`}
+                    alt=""
                     className="sp-card-logo-img"
                     loading="lazy"
                   />
@@ -244,138 +213,6 @@ export default function SponsorsPage() {
           })}
         </div>
       </section>
-
-      {/* =========================================================================
-          4. BECOME A PARTNER / SPONSOR LAKSHYA 5.0 (VINTAGE COMPASS MAP HERO)
-      ========================================================================= */}
-      <section className="sponsors-cta sp-reveal" aria-labelledby="sponsors-cta-title">
-        <div className="sponsors-cta__image" style={{ backgroundImage: `url(${sponsorsPartnershipBg})` }} aria-hidden="true" />
-        <div className="sponsors-cta__shade" aria-hidden="true" />
-        <div className="sponsors-cta__content">
-          <span className="section-kicker">YOUR STORY. OUR NEXT CHAPTER.</span>
-          <h2 id="sponsors-cta-title">
-            BACK THE NEXT<br /><em>GENERATION.</em>
-          </h2>
-          <p>
-            Partner with Lakshya and stand behind a celebration of sport,
-            student talent, and limitless ambition.
-          </p>
-          <button
-            type="button"
-            className="frontier-button"
-            onClick={() => setShowContactModal(true)}
-          >
-            <span>BECOME A PARTNER</span><span aria-hidden="true">⟶</span>
-          </button>
-          <span className="sponsors-cta__signature">
-            LAKSHYA 5.0 <i>✦</i> IIT INDORE
-          </span>
-        </div>
-        <div className="sponsors-cta__coordinates" aria-hidden="true">
-          22°31' N&nbsp; / &nbsp;75°55' E
-        </div>
-      </section>
-
-      {/* =========================================================================
-          5. INTERACTIVE CONTACT MODAL (DOSSIER)
-      ========================================================================= */}
-      {showContactModal && (
-        <div
-          className="sp-contact-backdrop"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setShowContactModal(false);
-          }}
-        >
-          <div
-            className="sp-contact-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sp-contact-title"
-          >
-            <button
-              type="button"
-              className="sp-contact-close"
-              onClick={() => setShowContactModal(false)}
-              aria-label="Close contact details"
-            >
-              ✕
-            </button>
-
-            <span className="sp-corner sp-corner--tl" aria-hidden="true" />
-            <span className="sp-corner sp-corner--tr" aria-hidden="true" />
-            <span className="sp-corner sp-corner--bl" aria-hidden="true" />
-            <span className="sp-corner sp-corner--br" aria-hidden="true" />
-
-            <div className="sp-contact-header">
-              <span className="sp-badge-kicker">★ SPONSORSHIP SECRETARIAT ★</span>
-              <h3 id="sp-contact-title" className="sp-contact-title">
-                GET IN TOUCH
-              </h3>
-              <p className="sp-contact-subtitle">
-                Reach out to discuss partnerships, brand integration, and customized packages for Lakshya 5.0.
-              </p>
-            </div>
-
-            <div className="sp-contact-grid">
-              {/* Card 1: Official Email */}
-              <div className="sp-contact-box">
-                <span className="sp-contact-box-label">OFFICIAL EMAIL</span>
-                <a
-                  href="mailto:sponsorship.lakshya@iiti.ac.in"
-                  className="sp-contact-box-val sp-contact-link"
-                >
-                  sponsorship.lakshya@iiti.ac.in
-                </a>
-                <span className="sp-contact-box-sub">Direct queries & proposals</span>
-              </div>
-
-              {/* Card 2: Convener Phone */}
-              <div className="sp-contact-box">
-                <span className="sp-contact-box-label">SPONSORSHIP HEAD</span>
-                <a
-                  href="tel:+919876543210"
-                  className="sp-contact-box-val sp-contact-link"
-                >
-                  +91 98765 43210
-                </a>
-                <span className="sp-contact-box-sub">Available Mon–Sat (9 AM – 8 PM)</span>
-              </div>
-
-              {/* Card 3: Sports Secretariat */}
-              <div className="sp-contact-box">
-                <span className="sp-contact-box-label">SPORTS COUNCIL</span>
-                <a
-                  href="mailto:sports.secy@iiti.ac.in"
-                  className="sp-contact-box-val sp-contact-link"
-                >
-                  sports.secy@iiti.ac.in
-                </a>
-                <span className="sp-contact-box-sub">General Secretary, Sports</span>
-              </div>
-
-              {/* Card 4: Postal Address */}
-              <div className="sp-contact-box">
-                <span className="sp-contact-box-label">CAMPUS ADDRESS</span>
-                <p className="sp-contact-address">
-                  Sports Complex, IIT Indore, Khandwa Road, Simrol, Indore 453552
-                </p>
-              </div>
-            </div>
-
-            <div className="sp-contact-actions">
-              
-              <button
-                type="button"
-                className="sp-btn sp-btn--secondary"
-                onClick={() => setShowContactModal(false)}
-              >
-                CLOSE
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

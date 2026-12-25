@@ -272,7 +272,18 @@
     letter-spacing: 2px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 15px rgba(212, 155, 85, 0.3);
     backdrop-filter: blur(8px);
-    white-space: nowrap;
+    max-width: calc(100% - 16px);
+    width: max-content;
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    .master-plaque-banner {
+        bottom: 6px;
+        padding: 5px 9px;
+        font-size: clamp(.56rem, 1.95vw, .72rem);
+        letter-spacing: .08em;
+    }
 }
 
 /* =========================================================================
@@ -376,6 +387,19 @@
                 box-shadow 0.4s ease, 
                 border-color 0.4s ease;
     will-change: transform;
+}
+
+.gallery-photo-trigger {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    border-radius: inherit;
+    cursor: pointer;
+}
+
+.gallery-photo-trigger:focus-visible {
+    outline: 2px solid #ffd580;
+    outline-offset: 3px;
 }
 
 .punched-photo-card:hover {
@@ -539,26 +563,28 @@
 }
 
 /* =========================================================================
-   SALOON LIGHTBOX MODAL (PORTAL RENDERED - OPAQUE & HIGHEST Z-INDEX)
+   SALOON LIGHTBOX (NATIVE DIALOG TOP LAYER)
 ========================================================================= */
 
 .saloon-lightbox-backdrop {
-    position: fixed;
-    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(8px, 2.5vmin, 24px);
+    overflow: hidden;
     background: rgba(5, 2, 1, 0.96);
     backdrop-filter: blur(18px);
-    z-index: 999999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    overscroll-behavior: contain;
+    animation: gallery-lightbox-fade .2s ease both;
+}
+
+@keyframes gallery-lightbox-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .saloon-lightbox-card {
     position: relative;
-    max-width: 94vw;
-    max-height: 90vh;
+    width: min(100%, 1060px);
+    height: min(100%, 820px);
     border-radius: 18px;
     overflow: hidden;
     background: linear-gradient(180deg, #221209 0%, #0d0603 100%);
@@ -566,12 +592,13 @@
     box-shadow: 
         0 30px 80px rgba(0, 0, 0, 0.98), 
         0 0 50px rgba(212, 155, 85, 0.35);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .lightbox-header {
-    padding: 12px 20px;
+    gap: 10px;
+    padding: clamp(4px, 1.3vmin, 12px) clamp(10px, 2.4vw, 20px);
     background: linear-gradient(180deg, #381f0f 0%, #201007 100%);
     border-bottom: 1.5px solid #6b3812;
     display: flex;
@@ -588,8 +615,9 @@
 }
 
 .lightbox-close-btn {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    flex: none;
     border-radius: 50%;
     background: rgba(45, 22, 10, 0.8);
     border: 1px solid #d49b55;
@@ -613,14 +641,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    max-height: 75vh;
+    min-height: 0;
+    min-width: 0;
     background: #040201;
-    padding: 14px;
+    padding: clamp(4px, 1.5vmin, 14px);
 }
 
 .lightbox-full-img {
-    max-width: 100%;
-    max-height: 70vh;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     border-radius: 10px;
     border: 1px solid #4a270f;
@@ -629,6 +660,7 @@
 
 .lightbox-nav-btn {
     position: absolute;
+    z-index: 1;
     top: 50%;
     transform: translateY(-50%);
     width: 48px;
@@ -653,15 +685,15 @@
 }
 
 .lightbox-nav-btn.prev {
-    left: 20px;
+    left: clamp(6px, 2vw, 20px);
 }
 
 .lightbox-nav-btn.next {
-    right: 20px;
+    right: clamp(6px, 2vw, 20px);
 }
 
 .lightbox-footer {
-    padding: 10px 20px;
+    padding: clamp(4px, 1.3vmin, 10px) clamp(10px, 2.4vw, 20px);
     background: #150a04;
     border-top: 1px solid #47240d;
     display: flex;
@@ -672,3 +704,13 @@
     color: #c7b299;
 }
 
+@media (max-height: 450px) {
+    .lightbox-title, .lightbox-footer {
+        font-size: .68rem;
+        letter-spacing: .08em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saloon-lightbox-backdrop { animation-duration: .01ms; }
+}

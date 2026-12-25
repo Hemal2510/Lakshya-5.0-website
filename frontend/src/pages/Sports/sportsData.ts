@@ -57,7 +57,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center 48%",
     registrationFee: "₹5,500 / Team",
     prizePool: "₹40,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1WGlJDWdhaM2zvxY8L1PA0z8nWLivHkT4/view",
     feeBreakdown: [
       { label: "Men's Squad (16 Players)", amount: "₹5,500 / Team" },
     ],
@@ -76,7 +76,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center 52%",
     registrationFee: "₹5,500 / Team",
     prizePool: "₹40,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1Uu-bCSJbDqnjga2GLdK_o9bc8v_K-KP6/view",
     feeBreakdown: [
       { label: "Men's Squad (16 Players)", amount: "₹5,500 / Team" },
     ],
@@ -95,7 +95,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹4,000 / Team",
     prizePool: "₹30,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1M_nQ1_KNdRBBvgRbEDqE9Rcvgb2-qFf_/view",
     feeBreakdown: [
       { label: "Men's Squad (16 Players)", amount: "₹4,000 / Team" },
     ],
@@ -114,7 +114,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹4,000 (M) · ₹3,500 (W)",
     prizePool: "₹50,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1w5EKC1Cqf-s2z4JCYVk8MpYiaZbtSbTs/view",
     feeBreakdown: [
       { label: "Men's Team (12 Players)", amount: "₹4,000 / Team" },
       { label: "Women's Team (12 Players)", amount: "₹3,500 / Team" },
@@ -134,7 +134,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹4,000 (M) · ₹3,500 (W)",
     prizePool: "₹50,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1famsc4yN4UpSefGWYY7XaiaMqgSzSsUp/view",
     feeBreakdown: [
       { label: "Men's Team (12 Players)", amount: "₹4,000 / Team" },
       { label: "Women's Team (12 Players)", amount: "₹3,500 / Team" },
@@ -154,7 +154,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹3,500 / Team",
     prizePool: "₹15,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1oJvIvBzpxYw_ZZMdLWrOldDJFaByyX_O/view",
     feeBreakdown: [
       { label: "Men's Team (13 Players)", amount: "₹3,500 / Team" },
     ],
@@ -173,7 +173,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center 48%",
     registrationFee: "₹250–₹900 (Indiv) · ₹500–₹600 (Relay)",
     prizePool: "₹44,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1JRoAv0RWoMnyyCK9GYHmg7hwR7ZROFMS/view",
     feeBreakdown: [
       { label: "Individual (1 Event)", amount: "Men ₹300 · Women ₹250" },
       { label: "Individual (2 Events)", amount: "Men ₹550 · Women ₹450" },
@@ -197,7 +197,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center 45%",
     registrationFee: "₹250–₹700 (Indiv) · ₹500–₹600 (Relay)",
     prizePool: "₹62,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/15gBdjI1gIzewhc8hVGwWlRDfrnURCW5k/view",
     feeBreakdown: [
       { label: "Individual (1 Event)", amount: "Men ₹300 · Women ₹250" },
       { label: "Individual (2 Events)", amount: "Men ₹550 · Women ₹450" },
@@ -220,7 +220,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "Singles: ₹500–₹600 · Doubles: ₹900–₹1,000",
     prizePool: "₹27,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/103OaCnHWW0EKClXYBBYuMtmMAbrGjr2V/view",
     feeBreakdown: [
       { label: "Men's Singles", amount: "₹600" },
       { label: "Women's Singles", amount: "₹500" },
@@ -242,7 +242,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹600 (Men) · ₹500 (Women)",
     prizePool: "₹15,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1U_DIk7V6H34FJDUKb1subs9AyeKXFKEA/view",
     feeBreakdown: [
       { label: "Men's Singles", amount: "₹600" },
       { label: "Women's Singles", amount: "₹500" },
@@ -262,7 +262,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center 42%",
     registrationFee: "Singles: ₹500–₹600 · Doubles: ₹1,000",
     prizePool: "₹20,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1_M219e7O3p8TpSWv-CC7yEwMpWGcogjU/view",
     feeBreakdown: [
       { label: "Men's Singles", amount: "₹600" },
       { label: "Women's Singles", amount: "₹500" },
@@ -283,7 +283,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "Singles: ₹500–₹600 · Doubles: ₹1,000",
     prizePool: "₹20,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1ST3I5M0ttz19EnBUHxv4-5kS7AaQX7nZ/view",
     feeBreakdown: [
       { label: "Men's Singles", amount: "₹600" },
       { label: "Women's Singles", amount: "₹500" },
@@ -304,7 +304,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹300 / Entry",
     prizePool: "₹12,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/12PSQsxYRhaS9QCA5sNRYvi6xtjRzISq4/view",
     feeBreakdown: [
       { label: "10+5 Rapid Open Entry", amount: "₹300" },
     ],
@@ -323,7 +323,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹700 / Entry",
     prizePool: "₹25,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1ngUvNRwBDSqKG6JqCo4e4kpXPYoaOlfw/view",
     feeBreakdown: [
       { label: "Men's Category (All Weights)", amount: "₹700" },
     ],
@@ -342,7 +342,7 @@ export const SPORTS: Sport[] = [
     imagePosition: "center center",
     registrationFee: "₹700 / Entry",
     prizePool: "₹25,000",
-    rulebookUrl: "#",
+    rulebookUrl: "https://drive.google.com/file/d/1PrKJ0pscMDoFH3dOfZHH1d2eqxf46NP_/view",
     feeBreakdown: [
       { label: "Men's Category (All Weights)", amount: "₹700" },
     ],

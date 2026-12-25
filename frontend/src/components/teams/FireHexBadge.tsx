@@ -1,3 +1,5 @@
+import { useId } from "react";
+import "./FireHexBadge.css";
 import {
   CardContainer,
   CardBody,
@@ -21,9 +23,9 @@ export interface FireHexBadgeProps {
   socials?: {
     instagram?: string;
     linkedin?: string;
-    [key: string]: any;
   } | Array<{ label: string; href: string; icon: string }>;
   scale?: number;
+  presentation?: "wheel" | "grid";
 }
 
 /** Deterministic seed from name so each card's torn pattern is unique */
@@ -43,9 +45,9 @@ export default function FireHexBadge({
   socials,
   scale = 1,
   eyebrow = "HEAD OF COMMITTEE",
+  presentation = "wheel",
 }: FireHexBadgeProps) {
-  const [first, ...rest] = name.split(" ");
-  const last = rest.join(" ");
+  const grid = presentation === "grid";
 
   const isArraySocials = Array.isArray(socials);
   const linkedinUrl = isArraySocials
@@ -61,7 +63,8 @@ export default function FireHexBadge({
   const photoH = Math.round(124 * scale);
 
   // SVG filter IDs — unique per card name
-  const uid   = idFrom(name);
+  const instanceId = useId();
+  const uid = idFrom(instanceId + "-" + name);
   const seed  = seedFrom(name);
   const filterId = `tp-f-${uid}`;
   const gradId   = `tp-g-${uid}`;
@@ -73,35 +76,9 @@ export default function FireHexBadge({
   const svgH  = cardH + bleed * 2;
 
   return (
-    <CardContainer className="inter-var" containerClassName="py-0">
+    <CardContainer className="inter-var" containerClassName="py-0" interactive={!grid}>
       <CardBody className="w-auto h-auto bg-transparent">
-        <div className="relative inline-block overflow-visible select-none group">
-          <style>{`
-            .tp-sm-wrap {
-              transition: transform 0.38s cubic-bezier(.22,1,.36,1), filter 0.38s ease;
-            }
-            .group:hover .tp-sm-wrap {
-              transform: translateY(-7px) scale(1.03) rotate(-0.5deg);
-              filter: drop-shadow(0 22px 30px rgba(0,0,0,0.78))
-                      drop-shadow(0  0  22px rgba(140,70,8,0.45));
-            }
-            /* B&W sepia → full colour on hover */
-            .tp-photo-sm {
-              filter: grayscale(100%) contrast(1.18) brightness(0.93) sepia(24%);
-              transition: filter 0.62s ease, transform 0.62s cubic-bezier(.22,1,.36,1);
-            }
-            .group:hover .tp-photo-sm {
-              filter: grayscale(0%) contrast(1.04) brightness(1.02) sepia(0%);
-              transform: scale(1.06);
-            }
-            .tp-btn-sm {
-              transition: transform 0.18s ease, background 0.18s ease;
-            }
-            .tp-btn-sm:hover {
-              transform: translateY(-2px);
-              background: rgba(90,46,8,0.24) !important;
-            }
-          `}</style>
+        <div className={"tp-committee-card relative inline-block overflow-visible select-none group" + (grid ? " tp-committee-card--grid" : "")}>
 
           {/* ===================================================================
               WANTED POSTER — small (FireHexBadge)
@@ -187,8 +164,8 @@ export default function FireHexBadge({
                   <stop offset="0%"   stopColor="#f8f0d0" />
                   <stop offset="22%"  stopColor="#f0de9a" />
                   <stop offset="44%"  stopColor="#d8b45a" />
-                  <stop offset="62%"  stopColor="#9a5c14" />
-                  <stop offset="78%"  stopColor="#521e04" />
+                  <stop offset="62%"  stopColor={grid ? "#c0883c" : "#9a5c14"} />
+                  <stop offset="78%"  stopColor={grid ? "#835020" : "#521e04"} />
                   <stop offset="92%"  stopColor="#230900" />
                   <stop offset="100%" stopColor="#0e0400" />
                 </radialGradient>
@@ -279,7 +256,7 @@ export default function FireHexBadge({
 
               {/* ---- HEADER ---- */}
               <div className="relative z-10 pt-1">
-                <h1
+                <p
                   style={{
                     fontFamily: "'Playfair Display', 'Cinzel', Georgia, serif",
                     fontWeight: 900,
@@ -293,7 +270,7 @@ export default function FireHexBadge({
                   }}
                 >
                   LAKSHYA 5.0
-                </h1>
+                </p>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginTop:4 }}>
                   <span style={{ height:1, width:14, background:"rgba(80,40,5,0.55)", display:"block" }} />
                   <p style={{ fontFamily:"Georgia,serif", fontWeight:700, fontSize:Math.max(7, Math.round(8 * scale)), letterSpacing:"0.2em", color:"#3d1a05", textTransform:"uppercase", margin:0 }}>
@@ -317,7 +294,7 @@ export default function FireHexBadge({
                   }}
                 >
                   <div style={{ position:"absolute", inset:0, boxShadow:"inset 0 0 12px rgba(0,0,0,0.75)", zIndex:10, pointerEvents:"none" }} />
-                  <img src={photoUrl} alt={name} className="tp-photo-sm" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+                  <img src={photoUrl} alt={name} loading="lazy" decoding="async" className="tp-photo-sm" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
                 </div>
               </CardItem>
 
@@ -335,19 +312,17 @@ export default function FireHexBadge({
                       textShadow: "0.5px 0.5px 0 rgba(255,240,210,0.85)",
                       lineHeight: 1.2,
                       margin: 0,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
+                      overflowWrap: "anywhere",
                     }}
                   >
-                    {first} {last}
+                    {name}
                   </h2>
                 </div>
               </CardItem>
 
               {/* ---- ROLE ---- */}
               <div className="relative z-10" style={{ margin:"2px 0" }}>
-                <p style={{ fontFamily:"Georgia,serif", fontStyle:"italic", fontWeight:700, fontSize:Math.max(8.5, Math.round(9.5 * scale)), letterSpacing:"0.05em", color:"#3d1a05", margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:172 }}>
+                <p className="tp-committee-role" style={{ fontFamily:"Georgia,serif", fontStyle:"italic", fontWeight:700, fontSize:Math.max(10, Math.round(10.5 * scale)), letterSpacing:"0.05em", color:"#3d1a05", margin:0 }}>
                   {role}
                 </p>
                 <p style={{ fontFamily:"Georgia,serif", fontWeight:700, fontSize:7, letterSpacing:"0.14em", color:"rgba(107,56,8,0.88)", textTransform:"uppercase", margin:"2px 0 0" }}>
@@ -360,7 +335,7 @@ export default function FireHexBadge({
                 {linkedinUrl && (
                   <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
                     className="tp-btn-sm"
-                    style={{ display:"flex", alignItems:"center", gap:4, padding:"2px 10px", border:"1.5px solid #5a2e08", background:"rgba(90,46,8,0.14)", borderRadius:2, fontFamily:"Georgia,serif", fontWeight:700, fontSize:8, letterSpacing:"0.12em", color:"#1a0b02", textDecoration:"none" }}>
+                    style={{ display:"flex", alignItems:"center", gap:4, padding:"2px 10px", border:"1.5px solid #5a2e08", background:grid ? "rgba(255,228,164,0.62)" : "rgba(90,46,8,0.14)", borderRadius:2, fontFamily:"Georgia,serif", fontWeight:700, fontSize:8, letterSpacing:"0.12em", color:"#1a0b02", textDecoration:"none" }}>
                     <svg viewBox="0 0 24 24" style={{ width:10, height:10, fill:"#5a2e08", flexShrink:0 }}>{ICONS.linkedin}</svg>
                     <span>LINKEDIN</span>
                   </a>
@@ -368,7 +343,7 @@ export default function FireHexBadge({
                 {instagramUrl && (
                   <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram"
                     className="tp-btn-sm"
-                    style={{ display:"flex", alignItems:"center", gap:4, padding:"2px 10px", border:"1.5px solid #5a2e08", background:"rgba(90,46,8,0.14)", borderRadius:2, fontFamily:"Georgia,serif", fontWeight:700, fontSize:8, letterSpacing:"0.12em", color:"#1a0b02", textDecoration:"none" }}>
+                    style={{ display:"flex", alignItems:"center", gap:4, padding:"2px 10px", border:"1.5px solid #5a2e08", background:grid ? "rgba(255,228,164,0.62)" : "rgba(90,46,8,0.14)", borderRadius:2, fontFamily:"Georgia,serif", fontWeight:700, fontSize:8, letterSpacing:"0.12em", color:"#1a0b02", textDecoration:"none" }}>
                     <svg viewBox="0 0 24 24" style={{ width:10, height:10, fill:"#5a2e08", flexShrink:0 }}>{ICONS.instagram}</svg>
                     <span>INSTAGRAM</span>
                   </a>

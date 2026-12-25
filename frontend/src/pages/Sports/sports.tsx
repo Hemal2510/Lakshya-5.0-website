@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { Modal } from "@/components/ui/Modal";
+import { FileText } from "lucide-react";
 
 import "./sports.css";
 
@@ -82,30 +84,7 @@ export default function SportsPage() {
 
   }, [activeFilter, query]);
 
-  useEffect(() => {
-
-    if (!selectedSport) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-
-      if (event.key === "Escape") setSelectedSport(null);
-
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-
-    document.body.classList.add("lk-modal-open");
-
-    return () => {
-
-      document.removeEventListener("keydown", onKeyDown);
-
-      document.body.classList.remove("lk-modal-open");
-
-    };
-
-  }, [selectedSport]);
-
+
   return (
 
     <main className="lk-sports-page" id="home">
@@ -162,7 +141,7 @@ export default function SportsPage() {
           </div>
 
           <p className="lk-hero__copy">
-            Thirteen battlegrounds carved into the frontier dust. The early mornings, the relentless drills,
+            {SPORTS.length} disciplines across the frontier. The early mornings, the relentless drills,
             and the fierce pursuit of triumph. This is where legends stake their claim.
           </p>
 
@@ -170,6 +149,15 @@ export default function SportsPage() {
             <a className="lk-button lk-button--gold" href="#sports">
               EXPLORE THE ARENAS <ArrowDown />
             </a>
+            <a
+              className="lk-button lk-button--brochure"
+              href="https://drive.google.com/file/d/12_z1HvkFv3SMeAcJ_2W0jndfvdNzsiX7/view"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FileText size={17} aria-hidden="true" />
+              Event Brochure
+            </a>
             <span className="lk-hero__edition">
               IIT INDORE <b>·</b> CENTRAL INDIA'S PREMIER SPORTS SPECTACLE
             </span>
@@ -177,7 +165,7 @@ export default function SportsPage() {
         </div>
 
         <div className="lk-hero__index" aria-hidden="true">
-          <span>★ 01</span><i /> 13 ARENAS
+          <span>★ 01</span><i /> {SPORTS.length} DISCIPLINES
         </div>
       </section>
 
@@ -186,11 +174,11 @@ export default function SportsPage() {
         <div className="lk-marquee__track">
           {[0, 1].map((copy) => (
             <div className="lk-marquee__group" key={copy} aria-hidden={copy === 1 ? "true" : undefined}>
-              <span>CRICKET</span><b>★</b><span>FOOTBALL</span><b>★</b><span>HOCKEY</span><b>★</b>
-              <span>BASKETBALL</span><b>★</b><span>ATHLETICS</span><b>★</b><span>BADMINTON</span><b>★</b>
-              <span>CHESS</span><b>★</b><span>VOLLEYBALL</span><b>★</b><span>WATERPOLO</span><b>★</b>
-              <span>AQUATICS</span><b>★</b><span>TABLE TENNIS</span><b>★</b><span>TENNIS</span><b>★</b>
-              <span>SQUASH</span><b>★</b>
+              {SPORTS.map((sport) => (
+                <Fragment key={sport.id}>
+                  <span>{sport.name.toUpperCase()}</span><b>★</b>
+                </Fragment>
+              ))}
             </div>
           ))}
         </div>
@@ -200,7 +188,7 @@ export default function SportsPage() {
       <section className="lk-sport-directory" id="sports" aria-labelledby="lk-sports-title">
         <div className="lk-section-topline">
           <span>✦ CHAPTER II · THE ARENA ROSTER ✦</span>
-          <span>THIRTEEN DISCIPLINES · ONE UNYIELDING SPIRIT</span>
+          <span>{SPORTS.length} DISCIPLINES · ONE UNYIELDING SPIRIT</span>
         </div>
 
         <div className="lk-directory-heading">
@@ -245,7 +233,7 @@ export default function SportsPage() {
         </div>
 
         <div className="lk-results-note" aria-live="polite">
-          <span>★ {String(filteredSports.length).padStart(2, "0")} ARENAS IN ROSTER</span>
+          <span>★ {String(filteredSports.length).padStart(2, "0")} DISCIPLINES IN ROSTER</span>
           <span>SELECT A DISCIPLINE TO EXPLORE <ArrowUpRight size={14} /></span>
         </div>
 
@@ -256,7 +244,10 @@ export default function SportsPage() {
                 type="button"
                 className={`lk-sport-card${index < 2 && activeFilter === "all" && query.length === 0 ? " lk-sport-card--featured" : ""}`}
                 key={sport.id}
-                onClick={() => setSelectedSport(sport)}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setSelectedSport(sport);
+                }}
                 aria-label={`Explore ${sport.name}`}
               >
                 {/* Western Corner Brackets for Saloon Plaque Look */}
@@ -313,11 +304,9 @@ export default function SportsPage() {
 
       {/* Sport Detail Modal / Dossier */}
       {selectedSport && (
-        <div className="lk-modal-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setSelectedSport(null);
-        }}>
-          <section className="lk-sport-modal" role="dialog" aria-modal="true" aria-labelledby="lk-modal-title">
-            <button type="button" className="lk-modal-close" onClick={() => setSelectedSport(null)} aria-label="Close sport details">×</button>
+        <Modal className="lk-modal-backdrop" labelledBy="lk-modal-title" onDismiss={() => setSelectedSport(null)}>
+          <section className="lk-sport-modal">
+            <button type="button" className="lk-modal-close" data-modal-focus onClick={() => setSelectedSport(null)} aria-label="Close sport details">×</button>
 
             <div className="lk-sport-modal__image-wrap">
               <img src={selectedSport.image} alt="" className="lk-sport-modal__image" />
@@ -375,7 +364,7 @@ export default function SportsPage() {
               </div>
             </div>
           </section>
-        </div>
+        </Modal>
       )}
 
     </main>

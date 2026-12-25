@@ -215,7 +215,7 @@ export default function LakshyaFrontierHero({
             </Link>
             <a
               className="lkh-action lkh-action-register"
-              href="#"
+              href="https://registration.iiti.ac.in/lakshya27/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Register for Lakshya 5.0"

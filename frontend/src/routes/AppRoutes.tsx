@@ -16,10 +16,10 @@ export default function AppRoutes() {
     const hideFooter = ["/live"].includes(location.pathname);
 
     return (
-        <div className="relative min-h-screen flex flex-col justify-between">
+        <div className="relative isolate min-h-screen flex flex-col justify-between">
             <Navbar />
 
-            <main className="relative z-10 flex-grow">
+            <main className="site-content-layer flex-grow">
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/legacy" element={<Legacy />} />

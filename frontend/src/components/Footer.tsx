@@ -7,7 +7,7 @@ export default function Footer() {
     };
 
     return (
-        <footer className="relative z-30 bg-[#070504] text-[#d6c7b2] overflow-hidden pt-10 pb-6 border-t-2 border-[#472513] select-none">
+        <footer className="site-footer-layer bg-[#070504] text-[#d6c7b2] overflow-hidden pt-10 pb-6 border-t-2 border-[#472513] select-none">
             {/* =========================================================================
                 SOLID OPAQUE BACKDROP & WARM SALOON AMBIANCE (No Grid Bleed-Through)
             ========================================================================= */}
@@ -135,18 +135,18 @@ export default function Footer() {
                                 <div className="p-2.5 rounded-xs bg-[#1a0f08] border border-[#3d2212] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] hover:border-[#8a4e22] transition-colors">
                                     <div className="flex items-baseline justify-between gap-2">
                                         <div className="font-serif font-bold text-xs text-[#f0e2cf] tracking-wide">
-                                            Samarth Sharma
+                                            Aryan Poonia
                                         </div>
                                         <div className="text-[9px] font-serif text-[#c7834a] uppercase tracking-wider font-semibold">
                                             Public Relations
                                         </div>
                                     </div>
                                     <a
-                                        href="tel:+918928088784"
+                                        href="tel:+919416601162"
                                         className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#a38b74] hover:text-[#e0b070] transition-colors mt-0.5"
                                     >
                                         <Phone className="w-2.5 h-2.5 text-[#c7834a]" />
-                                        <span>+91 8928088784</span>
+                                        <span>+91 9416601162</span>
                                     </a>
                                 </div>
 
@@ -154,18 +154,18 @@ export default function Footer() {
                                 <div className="p-2.5 rounded-xs bg-[#1a0f08] border border-[#3d2212] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] hover:border-[#8a4e22] transition-colors">
                                     <div className="flex items-baseline justify-between gap-2">
                                         <div className="font-serif font-bold text-xs text-[#f0e2cf] tracking-wide">
-                                            Sajal Jain
+                                            V Hemal
                                         </div>
                                         <div className="text-[9px] font-serif text-[#c7834a] uppercase tracking-wider font-semibold">
                                             Accommodation
                                         </div>
                                     </div>
                                     <a
-                                        href="tel:+919140222151"
+                                        href="tel:+918870547675"
                                         className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#a38b74] hover:text-[#e0b070] transition-colors mt-0.5"
                                     >
                                         <Phone className="w-2.5 h-2.5 text-[#c7834a]" />
-                                        <span>+91 9140222151</span>
+                                        <span>+91 8870547675</span>
                                     </a>
                                 </div>
                             </div>
@@ -182,41 +182,40 @@ export default function Footer() {
                                 </div>
 
                                 <div className="space-y-3 mb-4">
-                                    {/* Jagrit */}
+
                                     <div className="p-2.5 rounded-xs bg-[#1a0f08] border border-[#3d2212] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] hover:border-[#8a4e22] transition-colors">
                                         <div className="flex items-baseline justify-between gap-2">
                                             <span className="font-serif font-bold text-xs text-[#f0e2cf] tracking-wide">
-                                                Jagrit
+                                                Mayur Soni
                                             </span>
                                             <span className="text-[9px] font-serif text-[#c7834a] uppercase tracking-wider font-semibold">
                                                 Overall Coordinator
                                             </span>
                                         </div>
                                         <a
-                                            href="tel:+916280259964"
+                                            href="tel:+917891084271"
                                             className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#a38b74] hover:text-[#e0b070] transition-colors mt-0.5"
                                         >
                                             <Phone className="w-2.5 h-2.5 text-[#c7834a]" />
-                                            <span>+91 6280259964</span>
+                                            <span>+91 7891084271</span>
                                         </a>
                                     </div>
 
-                                    {/* Nishant Bhalani */}
                                     <div className="p-2.5 rounded-xs bg-[#1a0f08] border border-[#3d2212] shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] hover:border-[#8a4e22] transition-colors">
                                         <div className="flex items-baseline justify-between gap-2">
                                             <span className="font-serif font-bold text-xs text-[#f0e2cf] tracking-wide">
-                                                Nishant Bhalani
+                                                Nimai Gaba
                                             </span>
                                             <span className="text-[9px] font-serif text-[#c7834a] uppercase tracking-wider font-semibold">
-                                                Events Manager
+                                                Co Overall Coordinator
                                             </span>
                                         </div>
                                         <a
-                                            href="tel:+919586353536"
+                                            href="tel:+918829077043"
                                             className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#a38b74] hover:text-[#e0b070] transition-colors mt-0.5"
                                         >
                                             <Phone className="w-2.5 h-2.5 text-[#c7834a]" />
-                                            <span>+91 9586353536</span>
+                                            <span>+91 8829077043</span>
                                         </a>
                                     </div>
                                 </div>
