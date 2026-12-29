@@ -393,7 +393,7 @@ function fixturesPanel(panel) {
                     showAdminSection("Results");
                     await select(match.id);
                     byId("match").scrollIntoView({block:"start"});
-                }));
+                }, false, "btn-primary"));
             };
             list.append(detail);
         }
@@ -404,8 +404,19 @@ function fixturesPanel(panel) {
 function resultsPanel(panel) {
     const review=[...fixtures.values()].filter(m=>m.resultStatus==="submitted" || m.resultStatus==="disputed" || m.status==="completed");
     panel.append(el("p","Select a result to review the score, read its history, approve it, or record an official correction."));
-    for(const item of review) panel.append(button(item.title+" · "+titleCase(item.resultStatus || item.status),()=>select(item.id)));
-    if(!review.length) panel.append(el("p","No submitted results."));
+    const list=el("div", undefined, "actions");
+    list.style.gridTemplateColumns="1fr";
+    for(const item of review) {
+        const btn=button("", ()=>select(item.id), false, "fixture-btn");
+        btn.dataset.status=item.status;
+        const info=el("span", undefined, "fixture-btn-info");
+        info.append(el("span", item.title, "fixture-btn-title"),
+            el("span", [item.sport, item.venue].filter(Boolean).join(" · "), "fixture-btn-meta"));
+        btn.append(info, el("span", titleCase(item.resultStatus || item.status), "fixture-status-tag"));
+        list.append(btn);
+    }
+    if(review.length) panel.append(list);
+    else panel.append(el("p","No submitted results.", "empty-hint"));
 }
 async function fileBase64(file) {
     const bytes=new Uint8Array(await file.arrayBuffer());
@@ -440,7 +451,7 @@ function importsPanel(panel) {
                 const changed = rows.map(row => ({...row.source}));
                 rows.forEach((row, index) => {
                     if(!row.error) return;
-                    const box=el("details");box.append(el("summary","Correct row "+row.line+" ? "+row.label));
+                    const box=el("details");box.append(el("summary","Correct row "+row.line+" · "+row.label));
                     for(const [key,value] of Object.entries(row.source)) {
                         const input=optional(field(box,key,titleCase(key),"text",value));
                         input.oninput=()=>{changed[index][key]=input.value;};
@@ -609,7 +620,7 @@ async function overviewPanel(panel) {
     festivalBoard.addTable(panel,["When","Action","Record","Outcome"],audit.slice(0,15).map(r=>
         [new Date(r.createdAt).toLocaleString("en-IN"),titleCase(r.action),r.target,r.status]));
     for (const record of audit.filter(item=>item.details?.rows?.length).slice(0,6)) {
-        const details=el("details");details.append(el("summary",titleCase(record.action)+" ? "+
+        const details=el("details");details.append(el("summary",titleCase(record.action)+" · "+
             (record.details.filename || record.target || "Fixture updates")));
         festivalBoard.addTable(details,["Row or fixture","Outcome","Feedback"],record.details.rows.map(row=>[
             row.label || fixtures.get(row.id)?.title || row.line || "Fixture",row.status,row.error || (row.warnings || []).join("; "),
@@ -621,13 +632,15 @@ async function overviewPanel(panel) {
         panel.append(el("h3","Synthetic festival simulator"));
         const message=el("p",(simulation.running?"Running":"Paused")+" · "+simulation.speed+"×");
         panel.append(message);
-        for(const action of ["start","pause","resume","accelerate","reset"])panel.append(button(titleCase(action),async()=>{
+        const simActions=el("div", undefined, "actions");
+        for(const action of ["start","pause","resume","accelerate","reset"])simActions.append(button(titleCase(action),async()=>{
             if(action==="reset"&&!confirm("Reset only the isolated synthetic festival? Demo sessions will be signed out."))return;
             try{simulation=await api("/api/festival/admin/simulator","POST",{action});
                 message.textContent=action==="reset"?"Reset started. Sign in again once fixtures are available.":
                     (simulation.running?"Running":"Paused")+" · "+simulation.speed+"×";
             }catch(err){showError(err);}
-        }));
+        }, false, action==="reset" ? "btn-danger" : action==="start"||action==="resume" ? "btn-primary" : "btn-muted"));
+        panel.append(simActions);
     }
 }
 const adminPanels={

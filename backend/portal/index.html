@@ -1,17 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lakshya scorekeeper</title><link rel="stylesheet" href="/scorekeeper/portal.css">
-<script src="/socket.io/socket.io.js" defer></script><script src="/festival-preview/board.js" defer></script><script src="/scorekeeper/admin.js" defer></script><script src="/scorekeeper/portal.js" defer></script>
-</head><body><main>
-<header><h1 id="portal-title">Lakshya scorekeeper</h1><p id="connection" role="status">Connecting…</p><button id="logout" hidden>Sign out</button></header>
-<p id="message" role="status" aria-live="polite"></p>
-<section id="login" hidden><h2>Sign in</h2><form>
-<label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
-<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-<button type="submit">Sign in</button></form></section>
-<section id="workspace" hidden>
-<p id="assignment"></p><section id="fixtures" aria-label="Fixtures"></section>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lakshya scorekeeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/scorekeeper/portal.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/festival-preview/board.js" defer></script>
+  <script src="/scorekeeper/admin.js" defer></script>
+  <script src="/scorekeeper/portal.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="portal-header">
+      <div class="portal-header-brand">
+        <span class="portal-kicker">LAKSHYA 5.0 · PROVING GROUNDS</span>
+        <h1 id="portal-title">Lakshya scorekeeper</h1>
+      </div>
+      <div class="portal-header-actions">
+        <p id="connection" class="status-pill" role="status">Connecting…</p>
+        <button id="logout" class="btn-muted" hidden>Sign out</button>
+      </div>
+    </header>
 
-<section id="head" hidden><nav id="admin-navigation" aria-label="Festival management"></nav><section id="admin-panel"></section></section><section id="accounts"></section><section id="match" aria-label="Active match"></section>
-</section>
-</main></body></html>
+    <p id="message" class="portal-toast" role="status" aria-live="polite"></p>
+
+    <section id="login" class="login-card" hidden>
+      <h2>Sign in</h2>
+      <p class="login-subtitle">Enter your assigned coordinator or scorekeeper credentials.</p>
+      <form>
+        <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn-primary">Sign in</button>
+      </form>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="workspace-meta">
+        <p id="assignment" class="assignment-pill"></p>
+      </div>
+
+      <section id="head" hidden>
+        <nav id="admin-navigation" aria-label="Festival management"></nav>
+        <section id="admin-panel"></section>
+      </section>
+
+      <section id="accounts" hidden></section>
+
+      <div class="scorer-workbench">
+        <section id="fixtures" class="portal-card" aria-label="Fixtures"></section>
+        <section id="match" class="portal-card" aria-label="Active match"></section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
