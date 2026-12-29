@@ -183,66 +183,6 @@ function InstitutionPage({ feed }: { feed: Feed }) {
     </section>;
 }
 
-function LiveHero({ feed, liveCount }: { feed: Feed; liveCount: number }) {
-    return (
-        <section className="lk-live-hero" aria-labelledby="lk-live-hero-title">
-            <div
-                className="lk-live-hero__image"
-                style={{ backgroundImage: `url(${liveFrontierBg})` }}
-                aria-hidden="true"
-            />
-            <div className="lk-live-hero__vignette" aria-hidden="true" />
-
-            <div className="lk-live-atmosphere" aria-hidden="true">
-                <span className="lk-live-light-sweep" />
-                <span className="lk-live-western-seal" />
-                <span className="lk-live-western-corners" />
-                <span className="lk-live-frontier-rail">
-                    LIVE DISPATCH · {feed.settings.name.toUpperCase()} {feed.settings.edition} · IIT INDORE
-                </span>
-                <span className="lk-live-dust lk-live-dust-1" />
-                <span className="lk-live-dust lk-live-dust-2" />
-                <span className="lk-live-dust lk-live-dust-3" />
-                <span className="lk-live-dust lk-live-dust-4" />
-                <span className="lk-live-dust lk-live-dust-5" />
-            </div>
-
-            <div className="lk-live-hero__content">
-                <div className="lk-live-hero__badges">
-                    <div className="lk-live-edition-badge">
-                        <span aria-hidden="true">★</span>
-                        <span>{feed.settings.name.toUpperCase()} {feed.settings.edition} · PROVING GROUNDS</span>
-                        <span aria-hidden="true">★</span>
-                    </div>
-                    <div className="live-indicator" role="status">
-                        <span><i /> {liveCount} live {liveCount === 1 ? "fixture" : "fixtures"}</span>
-                        <small>{feed.connection}</small>
-                        {feed.settings.synthetic && <small>Synthetic festival</small>}
-                    </div>
-                </div>
-
-                <p className="lk-live-overline">REAL-TIME SCORES &amp; CHAMPIONSHIP LEDGER</p>
-
-                <h1 className="lk-live-hero-title" id="lk-live-hero-title">
-                    <span className="lk-live-title-light">LIVE</span>
-                    <span className="lk-live-title-gold">FESTIVAL.</span>
-                </h1>
-
-                <div className="lk-live-brand-divider" aria-hidden="true">
-                    <span />
-                    <b>✥</b>
-                    <span />
-                </div>
-
-                <p className="lk-live-hero__copy">
-                    Follow live fixtures, provisional championship standings, and official results across
-                    every proving ground at IIT Indore.
-                </p>
-            </div>
-        </section>
-    );
-}
-
 export default function Live() {
     const feed = useFestival();
     const liveCount = ordered(feed).filter(m => m.status === "live").length;
@@ -253,24 +193,64 @@ export default function Live() {
     const showMainHero = !sportDetailMatch && !matchDetailMatch && !eventDetailMatch && !instDetailMatch;
 
     return <div className="lakshya-live">
+        {/* Continuous Western Frontier Backdrop (Matches Team, Sponsors & Gallery) */}
+        <div className="lk-live-scene" aria-hidden="true">
+            <img src={liveFrontierBg} alt="" className="lk-live-scene-image" />
+        </div>
+
+        <div className="lk-live-atmosphere" aria-hidden="true">
+            <div className="lk-live-light-sweep" />
+            <div className="lk-live-dust lk-live-dust-1" />
+            <div className="lk-live-dust lk-live-dust-2" />
+            <div className="lk-live-dust lk-live-dust-3" />
+            <div className="lk-live-dust lk-live-dust-4" />
+        </div>
+
         <div className="lk-live-page-grain" aria-hidden="true" />
-        <div className="lk-live-header-spacer" aria-hidden="true" />
 
-        {showMainHero && <LiveHero feed={feed} liveCount={liveCount} />}
+        {/* Compact Centered Hero Header Floating Over Backdrop (Team / Sponsors / Gallery Pattern) */}
+        {showMainHero ? (
+            <section className="lk-live-hero" aria-labelledby="lk-live-hero-title">
+                <div className="lk-live-hero-ribbon">
+                    <span>★ {feed.settings.name.toUpperCase()} {feed.settings.edition} · PROVING GROUNDS ★</span>
+                </div>
 
-        <div className={`live-shell${showMainHero ? "" : " live-shell--compact"}`}>
-            {!showMainHero && (
-                <header className="live-banner-compact">
-                    <div>
-                        <p>{feed.settings.name} {feed.settings.edition}</p>
-                        <strong>Live festival</strong>
-                    </div>
-                    <div className="live-indicator">
+                <h1 className="lk-live-hero-title" id="lk-live-hero-title">
+                    LIVE <span className="lk-live-hero-gold">FESTIVAL</span>
+                </h1>
+
+                <div className="lk-live-divider" aria-hidden="true">
+                    <span className="lk-live-divider-line" />
+                    <span className="lk-live-divider-star">✥</span>
+                    <span className="lk-live-divider-line right" />
+                </div>
+
+                <p className="lk-live-hero-subtitle">
+                    Real-time fixtures, championship standings, and official results across IIT Indore.
+                </p>
+
+                <div className="lk-live-status-row">
+                    <div className="live-indicator" role="status">
                         <span><i /> {liveCount} live {liveCount === 1 ? "fixture" : "fixtures"}</span>
-                        <small role="status">{feed.connection}</small>
+                        <small>{feed.connection}</small>
                         {feed.settings.synthetic && <small>Synthetic festival</small>}
                     </div>
-                </header>
+                </div>
+            </section>
+        ) : (
+            <div className="lk-live-detail-spacer" aria-hidden="true" />
+        )}
+
+        <div className="live-shell">
+            {!showMainHero && (
+                <div className="lk-live-subbar">
+                    <span className="lk-live-subbar-kicker">{feed.settings.name} {feed.settings.edition} · LIVE</span>
+                    <div className="live-indicator" role="status">
+                        <span><i /> {liveCount} live {liveCount === 1 ? "fixture" : "fixtures"}</span>
+                        <small>{feed.connection}</small>
+                        {feed.settings.synthetic && <small>Synthetic festival</small>}
+                    </div>
+                </div>
             )}
 
             <nav className="live-nav" aria-label="Live sports">
