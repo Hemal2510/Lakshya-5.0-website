@@ -1,4 +1,5 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Routes, Route } from "react-router-dom";
 
 import Navbar from "../components/navbar/Navbar";
 import Footer from "../components/Footer";
@@ -9,12 +10,9 @@ import Sports from "../pages/Sports/sports";
 import Gallery from "../pages/Gallery/gallery";
 import Team from "../pages/Team/team";
 import Sponsors from "../pages/Sponsors/sponsors";
-import Live from "../pages/Live/live";
+const Live = lazy(() => import("../pages/Live/live"));
 
 export default function AppRoutes() {
-    const location = useLocation();
-    const hideFooter = ["/live"].includes(location.pathname);
-
     return (
         <div className="relative isolate min-h-screen flex flex-col justify-between">
             <Navbar />
@@ -27,11 +25,11 @@ export default function AppRoutes() {
                     <Route path="/gallery" element={<Gallery />} />
                     <Route path="/team" element={<Team />} />
                     <Route path="/sponsors" element={<Sponsors />} />
-                    <Route path="/live" element={<Live />} />
+                    <Route path="/live/*" element={<Suspense fallback={<p role="status" className="pt-32 text-center text-amber-100">Loading live sports...</p>}><Live /></Suspense>} />
                 </Routes>
             </main>
 
-            {!hideFooter && <Footer />}
+            <Footer />
         </div>
     );
-}
+}

@@ -96,7 +96,7 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         assert.equal(rules.status, 201, JSON.stringify(rules.data));
         async function create(title, assignedScorer) {
             const response = await call("/api/matches", { method: "POST", auth: head, body: {
-                sport: "Football", title, participants, ruleVersion: rules.data._id, rules: { periods: 1 }, venue: "Synthetic field",
+                sport: "Football", title, participants, acceptConflicts: true, ruleVersion: rules.data._id, rules: { periods: 1 }, venue: "Synthetic field",
                 startsAt: "2030-01-01T10:00:00Z", assignedScorer } });
             assert.equal(response.status, 201, JSON.stringify(response.data));
             return response.data;
@@ -220,6 +220,83 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         const ledger = await call("/api/competitions/" + competition.data.id + "/ledger", { auth: head });
         assert.equal(ledger.data.length, 2);
         assert.equal(ledger.data[1].previousAwards[0].points, 10);
+        const baseAdmin = "/api/festival/admin";
+        const csvUpload = (filename, text) => ({ filename, data: Buffer.from(text).toString("base64") });
+        const post = (path, body, auth = head) => call(path, { method: "POST", auth, body });
+        const upload = csvUpload("institutions.csv", "Institution name,Short name,Aliases\nStarlight Institute,STAR,Starlight College");
+        assert.equal((await post(baseAdmin + "/import/institutions/preview", upload, scorer)).status, 401);
+        assert.equal((await post(baseAdmin + "/import/institutions/preview", upload, other)).status, 403);
+        assert.equal((await post(baseAdmin + "/import/institutions/preview", upload)).data[0].label, "Starlight Institute");
+        assert.equal((await post(baseAdmin + "/import/institutions/commit", upload)).data.created, 1);
+        assert.equal((await post(baseAdmin + "/import/institutions/commit", upload)).status, 409);
+        const college = (await call("/api/institutions")).data.find(row => row.shortName === "STAR");
+        const sports = require("../src/scoring").SPORTS;
+        const roster = sports.map(sport => ["Starlight College","Starlight " + sport,sport,"Men","team"].join(","));
+        roster.push("STAR,Starlight Football Women,Football,Women,team", "STAR,Starlight Football B,Football,Men,team",
+            "STAR,Starlight Relay,Athletics,Women,relay");
+        const rosterResponse = await post(baseAdmin + "/import/teams/commit",
+            csvUpload("teams.csv","Institution,Name,Sport,Category,Format\n" + roster.join("\n")));
+        assert.equal(rosterResponse.status, 200, JSON.stringify(rosterResponse.data));
+        assert.equal(rosterResponse.data.created, 15);
+        const registered = (await call("/api/institutions")).data.find(row => row._id === college._id);
+        assert.equal(new Set(registered.members.map(m => m.sport)).size, 12);
+        assert.equal(registered.members.filter(m => m.sport === "Football").length, 3);
+        const workbook = new (require("exceljs").Workbook)();
+        const sheet = workbook.addWorksheet("Participants");
+        sheet.addRow(["Institution","Name","Sport","Category","Format"]);
+        sheet.addRow(["STAR","Fictional Swimmer","Aquatics","Women","individual"]);
+        const xlsx = { filename:"participants.xlsx",data:Buffer.from(await workbook.xlsx.writeBuffer()).toString("base64") };
+        assert.equal((await post(baseAdmin + "/import/participants/commit", xlsx)).data.created, 1);
+
+        const config = await call(baseAdmin + "/settings", { method:"PUT",auth:head,body:{
+            name:"Synthetic integration",edition:"5.0",days:["2030-01-01","2030-01-02","2030-01-03"],venues:["Field 9"],
+            categories:["Men","Women"],defaults:[{sport:"Football",category:"Men",rules:{duration:900}}],finalized:false,
+        } });
+        assert.equal(config.status, 200, JSON.stringify(config.data));
+        const prefix = "Fixture code,Title,Sport,Day,Start (ISO with timezone),Venue,Category,Stage,Duration (minutes),Institution A,Team A,Institution B,Team B\n";
+        const csvRow = "alpha-01,Imported Fixture,Football,1,2030-01-01T08:00:00+05:30,Field 9,Men,Pool,60,STAR,Starlight Football,Cedar,Cedar team";
+        const invalid = await post(baseAdmin + "/import/fixtures/preview", csvUpload("fixtures.csv",prefix + csvRow.replace("01T08","32T08")));
+        assert.match(invalid.data[0].error,/valid date/);
+        const wrong = await post(baseAdmin + "/import/fixtures/preview", csvUpload("fixtures.csv",prefix + csvRow.replace(",Football,",",Chess,")));
+        assert.match(wrong.data[0].error,/supported sport/);
+        const fixtureFile = csvUpload("fixtures.csv",prefix + csvRow);
+        const created = await post(baseAdmin + "/import/fixtures/commit", fixtureFile);
+        assert.equal(created.data.created, 1, JSON.stringify(created.data));
+        assert.equal((await post(baseAdmin + "/import/fixtures/commit", fixtureFile)).data.created,0);
+        const overlap = csvUpload("fixtures.csv",prefix + csvRow.replace("alpha-01","alpha-02").replace("T08:00","T08:20"));
+        const overlapPreview = await post(baseAdmin + "/import/fixtures/preview", overlap);
+        assert(overlapPreview.data[0].warnings.some(w=>w.includes("Venue overlap")));
+        assert(overlapPreview.data[0].warnings.some(w=>w.includes("Entrant overlap")));
+        assert.equal((await post(baseAdmin + "/import/fixtures/commit", overlap)).status,409);
+        const imported = (await call("/api/matches?institutionId=" + college._id)).data[0];
+        assert.equal(imported.rules.duration,900);
+        const reschedule={ fixtures:[{id:imported.id,revision:imported.revision}],shiftMinutes:20 };
+        assert.equal((await post(baseAdmin+"/bulk/preview",reschedule)).status,200);
+        assert.equal((await post(baseAdmin+"/bulk/commit",reschedule)).data.rows[0].status,"updated");
+        assert.equal((await post(baseAdmin+"/bulk/commit",reschedule)).status,409);
+        const updatedInstitution=await call("/api/institutions/"+college._id,{method:"PATCH",auth:head,body:{
+            name:"Starlight University",logo:"https://example.org/starlight.png",
+        }});
+        assert.equal(updatedInstitution.status,200,JSON.stringify(updatedInstitution.data));
+        const canonical=await call("/api/matches/"+imported.id);
+        assert.equal(canonical.data.participants[0].institution,"Starlight University");
+        assert.equal(canonical.data.participants[0].logo,"https://example.org/starlight.png");
+        assert.equal(canonical.data.participants[0].institutionId,college._id);
+        const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jTlQAAAAASUVORK5CYII=", "base64");
+        const logo = await call(baseAdmin+"/institutions/"+college._id+"/logo",{method:"PUT",auth:head,
+            body:{data:image.toString("base64")}});
+        assert.equal(logo.status,200,JSON.stringify(logo.data));
+        const logoResponse = await fetch(base+logo.data.logo);
+        assert.equal(logoResponse.headers.get("content-type"),"image/png");
+        assert.deepEqual(Buffer.from(await logoResponse.arrayBuffer()),image);
+        assert.equal((await call("/api/matches/"+imported.id)).data.participants[0].logo,logo.data.logo);
+        const exported=await call(baseAdmin+"/export/schedule",{auth:head});
+        assert.equal(exported.status,200);
+        assert.match(exported.data,/Starlight University/);
+        assert.match(exported.data,/Imported Fixture/);
+        const audit=await call(baseAdmin+"/audit",{auth:head});
+        assert(audit.data.some(event=>event.action==="bulk-import"&&event.status==="complete"));
+
 
     } finally {
         clients.forEach(client => client.close());

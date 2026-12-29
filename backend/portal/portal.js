@@ -67,7 +67,7 @@ function submit(form, label) {
 async function api(path, method = "GET", body) {
     const headers = body === undefined ? {} : { "Content-Type": "application/json" };
     if (session && method !== "GET") headers["X-CSRF-Token"] = session.csrf;
-    const res = await fetch(path, { method, headers, signal: AbortSignal.timeout(8000),
+    const res = await fetch(path, { method, headers, signal: AbortSignal.timeout(path.includes("/import/") ? 60000 : 12000),
         body: body === undefined ? undefined : JSON.stringify(body) });
     const payload = res.status === 204 ? {} : await res.json();
     if (!res.ok) throw Object.assign(new Error(payload.message || "Request failed"), { status: res.status, match: payload.match });
@@ -161,6 +161,13 @@ function renderMatch() {
     }
     const busy = Boolean(pending);
     clockOffset = Date.parse(match.serverTime) - Date.now();
+    if (!match.sportState.rankings) {
+        const strip=el("div");
+        strip.className="portal-score-strip";
+        strip.append(el("strong", (match.teamA || "Side A")+" "+match.scoreA),
+            el("span","?"),el("strong",(match.teamB || "Side B")+" "+match.scoreB));
+        panel.append(strip);
+    }
     festivalBoard.render(panel, match, { clockId: "elapsed", compact: true });
     if (busy) panel.append(el("p", "Awaiting confirmation. New actions are held."),
         button("Retry pending command", deliver, sending));
@@ -292,16 +299,6 @@ function reasonCommand(action, caption, busy, extra = {}) {
         if (reason?.trim()) queue(action, { ...extra, reason });
     }, busy);
 }
-function jsonEditor(parent, label, object) {
-    const wrapper = el("label", label), editor = el("textarea");
-    editor.rows = 5;
-    editor.value = JSON.stringify(object, null, 2);
-    wrapper.append(editor); parent.append(wrapper);
-    return editor;
-}
-function edited(editor) {
-    try { return JSON.parse(editor.value); } catch { status("Enter valid JSON."); return null; }
-}
 function renderHeadMatch(panel, match, busy) {
     const details = el("details");
     details.append(el("summary", "Official management"));
@@ -311,73 +308,37 @@ function renderHeadMatch(panel, match, busy) {
         }, busy));
         details.append(reasonCommand("REOPEN", "Reopen match", busy));
         if (match.resultStatus !== "disputed") details.append(reasonCommand("DISPUTE", "Mark as disputed", busy));
-        const editor = jsonEditor(details, "Official override", match.result || {});
-        details.append(button("Apply official result", () => {
-            const result = edited(editor);
-            const reason = result && prompt("Reason for official correction");
-            if (reason?.trim()) queue("OFFICIAL_RESULT", { result, reason });
-        }, busy));
-    }
-    if (["scheduled", "live", "paused", "postponed"].includes(match.status)) {
-        details.append(button("Assign scorekeeper", async () => {
-            const list = accounts.filter(a => a.isActive && a.allowedSports.includes(match.sport));
-            const current = accounts.find(a => a.id === match.assignedScorer);
-            const choice = prompt("Enter a username or leave blank to allow sport scorekeepers.\n" +
-                list.map(a => a.username).join(", "), current?.username || "");
-            if (choice === null) return;
-            const scorer = list.find(a => a.username === choice.trim());
-            if (choice.trim() && !scorer) return status("Choose an active scorekeeper for this sport.");
-            try {
-                apply(await api("/api/matches/" + match.id, "PATCH",
-                    { expectedRevision: match.revision, assignedScorer: scorer?.id || null }));
-                await refresh(); status("Fixture assignment saved.");
-            } catch (err) { showError(err); }
-        }, busy));
+        officialForm(details, match, "Correct official result", busy, "OFFICIAL_RESULT");
     }
     if (["scheduled", "paused"].includes(match.status)) {
-        const editor = jsonEditor(details, "Fixture rules", match.rules);
-        details.append(button("Apply audited rules change", () => {
-            const rules = edited(editor);
-            const reason = rules && prompt("Reason for changing rules");
-            if (reason?.trim()) queue("CHANGE_RULES", { rules, reason });
-        }, busy));
+        const rules = el("details");
+        rules.append(el("summary","Change fixture scoring rules"));
+        const form = el("form"), fields = el("fieldset"); form.append(fields);
+        const read = ruleFields(fields,match.rules,match.sport);
+        const reason = field(form,"reason","Reason for change");
+        submit(form,"Save audited rules change");
+        form.querySelector("button").disabled = busy;
+        form.onsubmit = event => { event.preventDefault(); queue("CHANGE_RULES", {rules:read(),reason:reason.value}); };
+        rules.append(form);details.append(rules);
     }
     if (["live", "paused"].includes(match.status)) {
-        const suggested = match.sportState.detectedResult || (match.sportState.rankings
-            ? { kind: "event", rankings: match.sportState.rankings } : { kind: "winner", winner: "A" });
-        const referee = jsonEditor(details, "Referee result if play cannot produce a result", suggested);
-        details.append(button("Submit referee result", () => {
-            const result = edited(referee);
-            if (!result || !confirm("Submit the referee result for official approval?")) return;
-            const reason = prompt("Official reason for submitting this result");
-            if (reason?.trim()) queue("COMPLETE", { result, reason });
-        }, busy));
-        details.append(button("Amend a prior scoring action", async () => {
-            try {
-                const history = await api("/api/matches/" + match.id + "/history");
-                const actions = history.filter(e => e.action.startsWith("SCORE:"));
-                const revision = Number(prompt("Enter the action revision:\n" +
-                    actions.slice(-12).map(e => e.revision + " " + e.action + " " + JSON.stringify(e.data)).join("\n")));
-                const original = actions.find(e => e.revision === revision);
-                if (!original) return;
-                const raw = prompt("Replacement action data", JSON.stringify(original.data));
-                if (!raw) return;
-                const replacement = JSON.parse(raw);
-                const reason = prompt("Reason for amendment");
-                if (reason?.trim()) queue("AMEND", { targetCommandId: original.commandId, replacement, reason });
-            } catch (err) { status(err.message); }
-        }, busy));
+        officialForm(details, match, "Submit referee result", busy, "COMPLETE");
         if (match.sport === "Cricket") {
-            numberControl(details, "Revised chase target", "Apply revised target", busy, target => {
-                const raw = prompt("Revised overs limit (blank keeps the current limit)");
-                if (raw === null) return;
-                const reason = prompt("Official reason for target revision");
-                if (reason?.trim()) queue("SCORE:REVISE_TARGET", { target, overs: raw ? Number(raw) : undefined, reason });
-            });
+            const revise = el("form");
+            const target = field(revise,"target","Revised chase target","number");
+            const overs = optional(field(revise,"overs","Revised overs limit (optional)","number"));
+            const reason = field(revise,"reason","Official reason");
+            submit(revise,"Apply revised target");revise.querySelector("button").disabled=busy;
+            revise.onsubmit=event=>{ event.preventDefault();queue("SCORE:REVISE_TARGET",
+                {target:Number(target.value),overs:overs.value?Number(overs.value):undefined,reason:reason.value});};
+            details.append(revise);
             if (match.status === "live") details.append(reasonCommand("SCORE:CONFIRM_INNINGS", "End interrupted innings", busy));
         }
     }
-    if (["scheduled", "live", "paused"].includes(match.status)) details.append(button("Postpone fixture", () => queue("POSTPONE"), busy));
+    historySection(details,match,busy,["live","paused"].includes(match.status));
+    if (["scheduled", "live", "paused"].includes(match.status)) details.append(button("Postpone fixture", () => {
+        if(confirm("Postpone this fixture?"))queue("POSTPONE");
+    },busy));
     if (match.status === "postponed") details.append(button("Return to schedule", () => queue("RESCHEDULE"), busy));
     if (["scheduled", "live", "paused", "postponed"].includes(match.status)) details.append(button("Cancel fixture", () => {
         if (confirm("Cancel " + match.title + "?")) queue("CANCEL");
@@ -451,10 +412,9 @@ function password(form, label) {
     input.maxLength = 72;
     return input;
 }
-async function dashboard() {
+async function dashboard(panel = byId("accounts")) {
     accounts = await api("/api/auth/users");
     if (session?.user.role !== "head") return;
-    const panel = byId("accounts");
     panel.replaceChildren(el("h2", "Scorekeeper accounts"));
     const link = location.origin + "/scorekeeper/";
     panel.append(el("p", link), button("Copy portal link", async () => {
@@ -479,22 +439,35 @@ async function dashboard() {
         try {
             await api("/api/auth/users", "POST", { name: data.get("name"), username: data.get("username"),
                 password: data.get("password"), allowedSports: data.getAll("sport") });
+            const issued = ["Portal: " + link, "Username: " + data.get("username"), "Password: " + data.get("password")].join("\n");
             create.reset();
-            await dashboard();
-            status("Account created. Share the link and individual credentials privately.");
+            await dashboard(panel);
+            const receipt = el("section");
+            receipt.className="portal-issued";
+            const contents=textArea(receipt,"New credentials (available here once)",issued);
+            contents.readOnly=true;
+            receipt.append(button("Copy new credentials",async()=>{
+                try { await navigator.clipboard.writeText(issued); status("Credentials copied."); }
+                catch { contents.focus(); contents.select(); status("Copy the selected credentials."); }
+            }),button("Dismiss credentials",()=>receipt.remove()));
+            panel.prepend(receipt);
+            status("Account created. Share credentials privately.");
         } catch (err) { showError(err); }
     };
     panel.append(create);
     for (const account of accounts) {
         const card = el("details");
         card.append(el("summary", account.name + " · " + account.username + (account.isActive ? "" : " · Disabled")));
+        const assignments = [...fixtures.values()].filter(match => match.assignedScorer === account.id);
+        card.append(el("p", assignments.length ? "Assigned fixtures: " + assignments.map(match => match.title).join(", ") :
+            "No individual fixture assignments."));
         const form = el("form");
         sportChecks(form, account.allowedSports);
         submit(form, "Save sports");
         const update = async change => {
             try {
                 await api("/api/auth/users/" + account.id, "PATCH", change);
-                await dashboard();
+                await dashboard(panel);
                 status("Account updated.");
             } catch (err) { showError(err); }
         };
@@ -516,124 +489,15 @@ async function dashboard() {
         panel.append(card);
     }
 }
-async function fixtureForm() {
-    const panel = byId("schedule");
-    try {
-        const [institutions, versions, competitions] = await Promise.all([
-            api("/api/institutions"), api("/api/championship/rules"), api("/api/competitions"),
-        ]);
-        if (session?.user.role !== "head") return;
-        const form = el("form");
-        field(form, "title", "Fixture title");
-        const sport = options(form, "Sport", "sport", sports.map(value => [value, value]));
-        const category = field(form, "category", "Category (for example, Women's doubles)");
-        const stage = field(form, "stage", "Round or stage");
-        category.required = stage.required = false;
-        field(form, "venue", "Venue or court");
-        field(form, "startsAt", "Start date and time", "datetime-local");
-        const sides = el("div"); form.append(sides);
-        const editor = jsonEditor(form, "Fixture rules", {});
-        const versionsList = [["", "No championship rule version"], ...versions.map(v => [v._id, v.label])];
-        options(form, "Championship rules", "ruleVersion", versionsList);
-        function roster() {
-            const registered = institutions.flatMap(inst => inst.members.filter(m => m.sport === sport.value)
-                .map(m => [inst._id + ":" + m._id, inst.shortName + " · " + m.name]));
-            sides.replaceChildren();
-            if (["Aquatics", "Athletics"].includes(sport.value)) {
-                const select = options(sides, "Registered entrants (select at least two)", "entrant", registered);
-                select.multiple = true;
-            } else {
-                options(sides, "Side A", "entrantA", registered);
-                options(sides, "Side B", "entrantB", registered);
-            }
-            api("/api/matches/rules/" + encodeURIComponent(sport.value)).then(data => {
-                if (sport.value === data.sport) editor.value = JSON.stringify(data.rules, null, 2);
-            }).catch(showError);
-        }
-        sport.onchange = roster; roster();
-        submit(form, "Create fixture");
-        form.onsubmit = async event => {
-            event.preventDefault();
-            const fields = new FormData(form);
-            const body = Object.fromEntries(fields);
-            const picks = fields.getAll("entrant");
-            if (!picks.length && (fields.get("entrantA") || fields.get("entrantB"))) picks.push(fields.get("entrantA"), fields.get("entrantB"));
-            if (picks.length < 2 || picks.some(value => !value)) return status("Select at least two registered entrants.");
-            body.participants = picks.map(value => {
-                const [institutionId, memberId] = value.split(":");
-                return { institutionId, memberId };
-            });
-            for (const key of ["entrant", "entrantA", "entrantB"]) delete body[key];
-            body.rules = edited(editor);
-            if (!body.rules) return;
-            body.startsAt = new Date(body.startsAt).toISOString();
-            if (!body.ruleVersion) delete body.ruleVersion;
-            try {
-                await api("/api/matches", "POST", body);
-                form.reset(); roster();
-                await refresh(); status("Fixture created.");
-            } catch (err) { showError(err); }
-        };
-        const manage = el("details");
-        manage.append(el("summary", "Institutions, rosters and championship"));
-        const mount = (title, path, setup, convert, method = "POST") => {
-            const sub = el("form");
-            sub.append(el("h3", title));
-            setup(sub);
-            submit(sub, title);
-            sub.onsubmit = async event => {
-                event.preventDefault();
-                try {
-                    const data = Object.fromEntries(new FormData(sub));
-                    const url = typeof path === "function" ? path(data) : path;
-                    const body = convert(data);
-                    if (!body) return;
-                    await api(url, method, body);
-                    await fixtureForm();
-                    status(title + " saved.");
-                } catch (err) { showError(err); }
-            };
-            manage.append(sub);
-        };
-        mount("Register institution", "/api/institutions", sub => {
-            field(sub, "name", "Institution name");
-            field(sub, "shortName", "Short name");
-            field(sub, "logo", "HTTPS logo URL", "url").required = false;
-        }, ({ name, shortName, logo }) => ({ name, shortName, logo: logo || undefined }));
-        if (institutions.length) mount("Register team or participant", data => "/api/institutions/" + data.institutionId + "/members", sub => {
-            options(sub, "Institution", "institutionId", institutions.map(row => [row._id, row.name]));
-            field(sub, "name", "Registered name");
-            options(sub, "Sport", "sport", sports.map(value => [value, value]));
-            options(sub, "Kind", "kind", [["team", "Team or doubles pair"], ["participant", "Participant"]]);
-        }, ({ name, sport, kind }) => ({ name, sport, kind }));
-        let ruleEditor;
-        mount("Save championship rule version", "/api/championship/rules", sub => {
-            ruleEditor = jsonEditor(sub, "Rule version", { label: "", allocations: [], tiebreak: [] });
-        }, () => edited(ruleEditor));
-        mount("Create competition", "/api/competitions", sub => {
-            field(sub, "title", "Competition title");
-            options(sub, "Sport", "sport", sports.map(value => [value, value]));
-            field(sub, "category", "Category");
-            options(sub, "Championship rules", "ruleVersion", versionsList);
-        }, ({title, sport, category, ruleVersion}) => ({ title, sport, category, ruleVersion: ruleVersion || undefined }));
-        if (competitions.length) {
-            let placementEditor;
-            mount("Approve competition placements", data => "/api/competitions/" + data.competition + "/placements", sub => {
-                options(sub, "Competition", "competition", competitions.map(row => [row.id, row.title]));
-                field(sub, "reason", "Official reason");
-                placementEditor = jsonEditor(sub, "Institution IDs and ranks", institutions.slice(0, 2)
-                    .map((row,i) => ({ institutionId: row._id, rank: i + 1 })));
-            }, data => {
-                const placements = edited(placementEditor);
-                return placements && { commandId: newId(), expectedRevision: competitions.find(row => row.id === data.competition).revision,
-                    reason: data.reason, placements };
-            }, "PUT");
-        }
-        panel.replaceChildren(el("h2", "Schedule fixture"), form, manage);
-    } catch (err) { showError(err); }
-}
 async function enter(auth) {
+    const administration = location.pathname.startsWith("/festival-admin");
+    if (!administration && auth.user.role === "head") { location.replace("/festival-admin/"); return; }
+    if (administration && auth.user.role !== "head") { location.replace("/scorekeeper/"); return; }
     session = auth;
+    document.body.classList.toggle("festival-admin",administration);
+    byId("portal-title").textContent=administration?"Festival management":"Lakshya scorekeeper";
+    byId("fixtures").hidden=administration;
+    byId("match").hidden=administration;
     selected = restore("match");
     pending = recover();
     byId("login").hidden = true;
@@ -653,12 +517,9 @@ async function enter(auth) {
     socket.on("connect_error", () => { byId("connection").textContent = "Live connection unavailable"; });
     socket.on("match:updated", match => { if (fixtures.has(match.id)) apply(match); });
     socket.on("match:created", () => refresh().catch(showError));
-    if (auth.user.role === "head") {
-        dashboard().catch(showError);
-        fixtureForm();
-    }
     await refresh();
-    if (selected && !pending) await select(selected);
+    if (administration) await startAdmin();
+    if (!administration && selected && !pending) await select(selected);
     await deliver();
 }
 byId("login").querySelector("form").onsubmit = async event => {

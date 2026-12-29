@@ -1,14 +1,13 @@
 const express = require("express");
 const Match = require("../models/Match");
-const User = require("../models/user");
 const { SPORTS, STATUSES } = require("../config/config");
 const { protect, csrf, requireHead, canScore } = require("../middleware/authMiddleware");
 const scoring = require("../scoring");
-const Institution = require("../models/Institution");
-const { allowedId, checkVersion } = require("../services/championship");
+const { allowedId } = require("../services/championship");
 const { assert } = require("../scoring/common");
 const { execute, snapshot } = require("../services/scoring");
 
+const { fixtureInput, validateAssignment, prepareFixture, validateCalendar, settings, findConflicts, canonicalSnapshots, audited } = require("../services/festival");
 const router = express.Router();
 const publicList = async (req, res) => {
     const filter = {};
@@ -29,7 +28,7 @@ const publicList = async (req, res) => {
     if (status) filter.status = status;
     if (day !== undefined && day !== "event") filter.day = Number(day);
     const matches = await Match.find(filter).sort({ startsAt: 1, matchId: 1 }).skip(Number(offset)).limit(Number(limit));
-    res.json(matches.map(snapshot));
+    res.json(await canonicalSnapshots(matches, snapshot));
 };
 router.get("/", publicList);
 router.get("/sport/:sport", publicList);
@@ -38,13 +37,16 @@ router.get("/assigned", protect, async (req, res) => {
     res.set("Cache-Control", "no-store");
     const filter = req.user.role === "head" ? {} : { sport: { $in: req.user.allowedSports },
         $or: [{ assignedScorer: null }, { assignedScorer: req.user.id }] };
-    res.json((await Match.find(filter).sort({ startsAt: 1 })).map(match => ({ ...snapshot(match),
-        ...(req.user.role === "head" && { assignedScorer: match.assignedScorer, ruleVersion: match.ruleVersion }) })));
+    const matches = await Match.find(filter).sort({ startsAt: 1 });
+    const cards = await canonicalSnapshots(matches, snapshot);
+    res.json(cards.map((card, i) => ({ ...card, ...(req.user.role === "head" && {
+        assignedScorer: matches[i].assignedScorer, ruleVersion: matches[i].ruleVersion, externalId: matches[i].externalId,
+    }) })));
 });
 router.get("/:id", async (req, res) => {
     const match = await Match.findOne({ matchId: req.params.id });
     if (!match) return res.status(404).json({ message: "Match not found" });
-    res.json(snapshot(match));
+    res.json((await canonicalSnapshots([match], snapshot))[0]);
 });
 router.get("/:id/history", protect, async (req, res) => {
     res.set("Cache-Control", "no-store");
@@ -53,52 +55,12 @@ router.get("/:id/history", protect, async (req, res) => {
     if (!canScore(req.user, match)) return res.status(403).json({ message: "This fixture is outside your assignment" });
     res.json(match.history.slice(-50).map(event => { const entry = event.toObject(); delete entry.fingerprint; return entry; }));
 });
-function fixtureInput(body) {
-    const fields = ["title", "startsAt", "category", "stage", "venue", "day",
-        "assignedScorer"];
-    const input = Object.fromEntries(fields.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
-    if ((input.startsAt !== undefined && (typeof input.startsAt !== "string" || !/(Z|[+-]\d\d:\d\d)$/.test(input.startsAt))) ||
-        (input.participants && (!Array.isArray(input.participants) || input.participants.length > 100)) ||
-        (input.rules && (typeof input.rules !== "object" || Array.isArray(input.rules) || JSON.stringify(input.rules).length > 2000))) {
-        throw Object.assign(new Error("Invalid fixture configuration"), { status: 400 });
-    }
-    return input;
-}
-async function validateAssignment(input, sport) {
-    if (input.assignedScorer && !await User.exists({ _id: input.assignedScorer, role: "scorer", isActive: true, allowedSports: sport })) {
-        throw Object.assign(new Error("Assignee must be an active scorekeeper for this sport"), { status: 400 });
-    }
-}
 router.post("/", protect, requireHead, csrf, async (req, res) => {
-    const body = req.body || {};
-    if (!SPORTS.includes(body.sport)) return res.status(400).json({ message: "Invalid sport" });
-    const input = fixtureInput(body);
-    const entries = body.participants;
-    assert(Array.isArray(entries) && entries.length >= 2 && entries.length <= (scoring.isEvent(body.sport) ? 100 : 2) &&
-        entries.every(row => row && allowedId(row.institutionId) && allowedId(row.memberId)),
-        "Select registered institution members for each side or entrant");
-    assert(new Set(entries.map(row => row.memberId)).size === entries.length, "Select distinct entrants");
-    const institutions = await Institution.find({ _id: { $in: entries.map(row => row.institutionId) } });
-    input.participants = entries.map(row => {
-        const institution = institutions.find(item => item.id === row.institutionId);
-        const member = institution?.members.id(row.memberId);
-        assert(member && member.sport === body.sport, "Entrant is not registered for this sport");
-        return { institutionId: institution.id, memberId: member.id, name: member.name,
-            institution: institution.name, logo: institution.logo };
-    });
-    if (!scoring.isEvent(body.sport)) {
-        input.teamA = input.participants[0].name;
-        input.teamB = input.participants[1].name;
-    }
-    await checkVersion(body.ruleVersion);
-    await validateAssignment(input, body.sport);
-    assert(body.rules === undefined || body.rules && typeof body.rules === "object" && !Array.isArray(body.rules),
-        "Rules must be an object");
-    const defaults = scoring.isEvent(body.sport) && input.stage && input.stage.trim().toLowerCase() !== "final"
-        ? { medals: 0 } : {};
-    const rules = scoring.rules(body.sport, { ...defaults, ...body.rules });
-    const match = await Match.create({ ...input, sport: body.sport, rules, ruleVersion: body.ruleVersion,
-        engineVersion: 2, ...scoring.initial(body.sport, rules) });
+    const input = await prepareFixture(req.body || {});
+    const warnings = await findConflicts(input);
+    assert(!warnings.length || req.body.acceptConflicts === true, warnings.join("; "), 409);
+    const match = await audited(req.user, "create-fixture", input.externalId || input.title, { warnings },
+        () => Match.create(input));
     const result = snapshot(match);
     req.app.get("publish")("match:created", result);
     res.status(201).json(result);
@@ -116,10 +78,21 @@ router.patch("/:id", protect, requireHead, csrf, async (req, res) => {
         delete input.stage;
     }
     assert(Object.keys(input).length, "No editable fixture fields provided");
-    await validateAssignment(input, match.sport);
-    const updated = await Match.findOneAndUpdate({ _id: match._id, revision: body.expectedRevision },
-        { $set: input, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
-    if (!updated) return res.status(409).json({ message: "Fixture changed. Refresh and review it." });
+    await validateAssignment(input.assignedScorer, match.sport);
+    const candidate = { ...match.toObject(), ...input };
+    if (input.startsAt || input.day !== undefined || input.venue || input.category) {
+        validateCalendar(candidate, await settings());
+        input.day = candidate.day;
+    }
+    const checks = Object.keys(input).some(key => ["startsAt", "durationMinutes", "venue", "assignedScorer"].includes(key));
+    const warnings = checks ? await findConflicts(candidate) : [];
+    assert(!warnings.length || body.acceptConflicts === true, warnings.join("; "), 409);
+    const updated = await audited(req.user, "edit-fixture", match.matchId, { changes: input, warnings }, async () => {
+        const result = await Match.findOneAndUpdate({ _id: match._id, revision: body.expectedRevision },
+            { $set: input, $inc: { revision: 1 } }, { returnDocument: "after", runValidators: true });
+        assert(result, "Fixture changed. Refresh and review it.", 409);
+        return result;
+    });
     const result = snapshot(updated);
     req.app.get("publish")("match:updated", result);
     res.json(result);

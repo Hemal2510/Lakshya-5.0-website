@@ -27,3 +27,26 @@ td, th { border-bottom: 1px solid #5d6770; padding: .4rem; text-align: left; }
 img { vertical-align: middle; }
 select[multiple] { min-height: 8rem; }
 textarea { display: block; width: 100%; font: 1rem/1.4 monospace; padding: .5rem; border: 2px solid #263747; border-radius: .3rem; }
+:root { color:#211915; background:#f9f2e5; }
+main { max-width:44rem; }
+header { padding:1rem; color:#ffedcf; background:linear-gradient(120deg,#282030,#46261f); border-radius:.6rem; border:1px solid #8a6338; }
+header h1,h2 { font-family:Georgia,serif; }
+button,summary { background:#392620; border-color:#63492d; }
+button[aria-pressed=true] { background:#82501d; }
+a { color:#754210; font-weight:700; }
+.portal-score-strip { display:flex; gap:.5rem; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:2;
+    padding:.65rem; background:#291f27; color:#ffe9ba; border:1px solid #ae834a; border-radius:.4rem; font-variant-numeric:tabular-nums; }
+.portal-score-strip strong:last-child { text-align:right; }
+.festival-admin main { max-width:78rem; }
+#admin-navigation,.portal-links { display:flex; flex-wrap:wrap; gap:.45rem; }
+#admin-navigation button { font-size:.9rem; }
+#admin-panel { background:#fff9ef; border:1px solid #bb9c72; border-radius:.65rem; padding:clamp(.65rem,2vw,1.4rem); min-width:0; overflow-wrap:anywhere; }
+#admin-panel form { max-width:52rem; margin:.8rem 0; }
+.portal-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.65rem; }
+.portal-metrics>div { border:1px solid #bb9c72; border-radius:.45rem; padding:.85rem; display:grid; }
+.portal-metrics strong { font-size:1.8rem; }
+.portal-links a { padding:.5rem; border:1px solid #bb9c72; border-radius:.4rem; }
+fieldset { min-width:0; border-color:#bb9c72; }
+fieldset label:has(input:not([type=checkbox])),fieldset label:has(select) { display:block; }
+table { font-size: .87rem; overflow-wrap:anywhere; }
+@media(max-width:490px){ #admin-navigation button { padding:.35rem .5rem; } td,th { padding:.28rem; } .portal-score-strip{font-size:.9rem} }

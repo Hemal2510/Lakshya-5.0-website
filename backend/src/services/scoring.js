@@ -7,7 +7,7 @@ const { assert, integer, sides, error } = require("../scoring/common");
 
 const stateFields = ["status", "scoreA", "scoreB", "sportState", "liveNote", "result", "clock", "rules", "resultStatus", "official"];
 const publicFields = ["sport", "title", "category", "stage", "participants", "teamA", "teamB", "venue",
-    "mapUrl", "startsAt", "day", "status", "scoreA", "scoreB", "liveNote", "result", "clock", "rules",
+    "mapUrl", "startsAt", "day", "durationMinutes", "status", "scoreA", "scoreB", "liveNote", "result", "clock", "rules",
     "resultStatus", "revision", "updatedAt", "engineVersion"];
 const pick = (doc, keys) => Object.fromEntries(keys.map(key => [key, doc[key]]));
 function snapshot(match) {

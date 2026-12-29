@@ -37,6 +37,8 @@ const schema = new Schema({
     venue: { type: String, required: true, trim: true, maxlength: 120 },
     mapUrl: { type: String, maxlength: 500 },
     startsAt: { type: Date, required: true },
+    externalId: { type: String, unique: true, sparse: true },
+    durationMinutes: { type: Number, min: 1, max: 720, default: 60 },
     day: { type: Number, min: 0, max: 365 },
     status: { type: String, enum: STATUSES, default: "scheduled" },
     assignedScorer: { type: Schema.Types.ObjectId, ref: "User", default: null },

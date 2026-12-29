@@ -10,24 +10,27 @@ const head = [protect, requireHead, csrf];
 const competitionDTO = item => ({ id: item.id, title: item.title, sport: item.sport, category: item.category,
     revision: item.revision, placements: item.official?.placements || [], ruleVersion: item.ruleVersion });
 router.get("/institutions", async (_req, res) => res.json(await Institution.find().sort({ name: 1 })));
+const { saveInstitution, saveMember, audited, settings } = require("../services/festival");
 router.post("/institutions", ...head, async (req, res) => {
-    const { name, shortName, logo, members = [] } = req.body || {};
-    assert(Array.isArray(members) && members.length <= 150 &&
-        (logo === undefined || (typeof logo === "string" && /^https:\/\/[^\s]+$/i.test(logo))), "Invalid institution");
-    res.status(201).json(await Institution.create({ name, shortName, logo, members }));
+    const item = await audited(req.user, "create-institution", req.body?.name, {}, () => saveInstitution(req.body || {}));
+    req.app.get("championshipChanged")();
+    res.status(201).json(item);
+});
+router.patch("/institutions/:id", ...head, async (req, res) => {
+    const item = await audited(req.user, "edit-institution", req.params.id, {}, () => saveInstitution(req.body || {}, req.params.id));
+    req.app.get("championshipChanged")();
+    res.json(item);
 });
 router.post("/institutions/:id/members", ...head, async (req, res) => {
-    const { name, sport, kind } = req.body || {};
-    const item = await Institution.findOneAndUpdate({ _id: req.params.id, "members.149": { $exists: false } },
-        { $push: { members: { name, sport, kind } } }, { returnDocument: "after", runValidators: true });
-    assert(item, "Institution unavailable or roster is full", 404);
+    const item = await audited(req.user, "register-member", req.params.id, {}, () => saveMember(req.params.id, req.body || {}));
+    req.app.get("championshipChanged")();
     res.json(item);
 });
 router.get("/championship", async (req, res) => {
     const { institutionId, sport, tieRules } = req.query;
     assert((!institutionId || allowedId(institutionId)) && (!sport || SPORTS.includes(sport)) &&
         (!tieRules || allowedId(tieRules)), "Invalid championship filter");
-    res.json(await standings({ institutionId, sport, tieRules }));
+    res.json(await standings({ institutionId, sport, tieRules: tieRules || (await settings()).tieRules }));
 });
 router.get("/championship/medals", async (_req, res) => {
     const rows = await standings();

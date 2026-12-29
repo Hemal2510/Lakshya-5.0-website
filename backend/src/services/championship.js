@@ -34,6 +34,9 @@ async function checkVersion(id) {
 async function allocations(source, placements) {
     const version = source.ruleVersion ? await ChampionshipRules.findById(source.ruleVersion).lean() : null;
     assert(!source.ruleVersion || version, "Championship rule version is missing");
+    return calculateAwards(source, placements, version);
+}
+function calculateAwards(source, placements, version) {
     const matches = (version && (!version.synthetic || require("../config/config").synthetic) ? version.allocations : []).filter(row => row.type === source.type &&
         (!row.sport || row.sport === source.sport) && (!row.category || row.category === source.category) &&
         (!row.sourceId || row.sourceId === source.id));
@@ -95,4 +98,4 @@ async function standings(filter = {}) {
     return rows.map((row, index) => ({ ...row, rank: index && metric(rows[index - 1], row) === 0
         ? rows.findIndex(item => metric(item, row) === 0) + 1 : index + 1 }));
 }
-module.exports = { allowedId, medals, validateVersion, checkVersion, allocations, fixturePlacements, standings };
+module.exports = { allowedId, medals, validateVersion, checkVersion, allocations, calculateAwards, fixturePlacements, standings };

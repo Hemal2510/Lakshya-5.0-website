@@ -96,3 +96,7 @@ These measurements used MongoDB 8.0.40 on Windows loopback, one backend process,
 | 20 / 500 | 96 / 96 | 32,770 / 32,770 | 276.0 / 527.4 / 628.4 ms | 34.45 | 3.235 s | 114.4 / 116.5 MiB | 673 / 96 |
 
 The expected 10/100 workload met the 500 ms p95 target. The 20/500 stress run exceeded it. MongoDB reported cumulative read/write time of 40.8/12.5 ms, 86.0/19.8 ms and 186.0/56.2 ms respectively, with resident memory of 160–161 MiB. These operation counters do not isolate database contention, but their timings and the much higher process CPU are consistent with application and fan-out cost at 500 viewers. Delivery latency includes the REST scoring request through WebSocket receipt and excludes browser rendering, TLS proxy overhead and campus networks.
+
+## Phase 3 operations
+
+The latest live website, Head dashboard, scorekeeper and import instructions are in [the Phase 3 guide](PHASE3.md). Use that guide for the integrated demo and current validation results.

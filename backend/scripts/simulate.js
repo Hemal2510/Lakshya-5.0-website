@@ -3,7 +3,6 @@ const { io } = require("socket.io-client");
 const { MongoClient } = require(require.resolve("mongodb", { paths: [require.resolve("mongoose")] }));
 const { randomUUID } = require("node:crypto");
 const { guard, assertSyntheticServer, base, database, head, volunteer, login, request, send, rng } = require("./synthetic");
-const { launch, stop } = require("./synthetic-server");
 guard();
 const matchCount = Number(process.env.MATCHES || 10);
 const spectatorCount = Number(process.env.SPECTATORS || 100);
@@ -25,6 +24,10 @@ const fail = err => { failed = true; console.error(err); };
 const latencies = [];
 const issued = new Map();
 const received = new Set();
+const signatures = new Map();
+const acknowledgements = new Map();
+const signature = m => [m.status,m.scoreA,m.scoreB].join("|");
+let duplicateDeliveries = 0, staleDeliveries = 0, incorrectDeliveries = 0;
 let commands = 0;
 let duplicates = 0;
 let expected = 0;
@@ -33,12 +36,19 @@ const watch = async (i, fixtures) => {
         reconnection: false, timeout: 8000 });
     sockets.push(socket);
     const matchId = i % 3 === 0 ? fixtures[i % fixtures.length].id : null;
+    const seenRevisions = new Map();
     socket.on("match:updated", match => {
         if (matchId && matchId !== match.id) return fail(new Error("Fixture leaked into an unrelated room"));
         const key = match.id + ":" + match.revision;
         if (!issued.has(key)) return;
         const delivery = i + "/" + key;
-        if (received.has(delivery)) return fail(new Error("Duplicate broadcast " + delivery));
+        if (received.has(delivery)) { duplicateDeliveries++; return; }
+        if ((seenRevisions.get(match.id) ?? -1) > match.revision) staleDeliveries++;
+        seenRevisions.set(match.id, match.revision);
+        const variant = signature(match);
+        const versions = signatures.get(key) || new Map();
+        if (!signatures.has(key)) signatures.set(key, versions);
+        versions.set(variant, (versions.get(variant) || 0) + 1);
         received.add(delivery);
         latencies.push(performance.now() - issued.get(key));
     });
@@ -144,6 +154,7 @@ async function main() {
             const [action, data] = move;
             const updated = await send(match, auth[index], action, data, commandId);
             commands++;
+            acknowledgements.set(updated.match.id + ":" + updated.commandRevision, signature(updated.match));
             if (process.argv.includes("--duplicates")) {
                 const duplicate = await send(match, auth[index], action, data, commandId);
                 if (!duplicate.duplicate || duplicate.commandRevision !== updated.commandRevision) throw new Error("Idempotency check failed");
@@ -159,7 +170,13 @@ async function main() {
         }
     }
     for (let i = 0; received.size < expected && i < 100; i++) await sleep(25);
-    if (received.size !== expected) fail(new Error("Unexpected number of event deliveries"));
+    for (const [event, variants] of signatures) {
+        for (const [value, count] of variants) if (acknowledgements.get(event) !== value) incorrectDeliveries += count;
+    }
+    const missingDeliveries = Math.max(0, expected - received.size);
+    if (received.size !== expected || duplicateDeliveries || staleDeliveries || incorrectDeliveries) {
+        fail(new Error("Delivery correctness check failed"));
+    }
     const elapsedMs = performance.now() - start;
     const [afterDb, { data: afterServer }] = await Promise.all([
         dbMetrics(), request("/api/synthetic/metrics"),
@@ -169,7 +186,7 @@ async function main() {
     latencies.sort((a, b) => a - b);
     const percentile = p => latencies[Math.ceil(latencies.length * p) - 1]?.toFixed(1) ?? null;
     console.log(JSON.stringify({ commands, duplicates, spectatorCount, matchCount, deliveries: received.size,
-        expected, p50Ms: percentile(.5), p95Ms: percentile(.95), p99Ms: percentile(.99), elapsedMs: elapsedMs.toFixed(1),
+        expected, missingDeliveries, duplicateDeliveries, staleDeliveries, incorrectDeliveries, p50Ms: percentile(.5), p95Ms: percentile(.95), p99Ms: percentile(.99), elapsedMs: elapsedMs.toFixed(1),
         commandsPerSecond: (commands * 1000 / elapsedMs).toFixed(2), driverCpuUs: process.cpuUsage(cpu),
         driverRssBytes: process.memoryUsage().rss, serverRssBytes: afterServer.rssBytes,
         serverCpuUs: { user: afterServer.cpuUs.user - beforeServer.cpuUs.user,

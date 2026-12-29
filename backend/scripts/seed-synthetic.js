@@ -7,6 +7,7 @@ const User = require("../src/models/user");
 const Match = require("../src/models/Match");
 const Session = require("../src/models/Session");
 const Institution = require("../src/models/Institution");
+const { FestivalSettings, FestivalAudit } = require("../src/models/Festival");
 const { Competition, ChampionshipRules } = require("../src/models/Championship");
 const { randomUUID } = require("node:crypto");
 const { next } = require("./sport-simulation");
@@ -18,18 +19,25 @@ async function main() {
     if (!Number.isInteger(count) || count < 1 || count > 100) throw new Error("MATCHES must be between 1 and 100");
     await mongoose.connect(database);
     if (process.argv.includes("--reset")) {
-        await Promise.all([Match, Session, User, Institution, Competition, ChampionshipRules].map(model => model.deleteMany({})));
+        await Promise.all([Match, Session, User, Institution, Competition, ChampionshipRules, FestivalSettings, FestivalAudit].map(model => model.deleteMany({})));
     }
     if (await Match.exists({})) throw new Error("Synthetic fixtures already exist. Use --reset to replace them.");
     await User.create({ username: head.username, name: "Synthetic Head", role: "head",
         passwordHash: await bcrypt.hash(head.password, 12) });
     const auth = await login(head);
+    const days = ["2030-02-10", "2030-02-11", "2030-02-12"];
+    const venues = Array.from({length:8},(_,i)=>"Synthetic court or venue " + (i+1));
+    await request("/api/festival/admin/settings", "PUT", { name:"Lakshya",edition:"5.0",days,venues,
+        categories:["Men","Women"],defaults:[],finalized:false },auth);
     const institutions = [];
     for (const [index, name] of ["Aster", "Cedar", "Juniper", "Willow"].entries()) {
         const { data } = await request("/api/institutions", "POST", {
             name: "Fictional " + name + " Institute", shortName: name,
-            members: sports.map(sport => ({ sport, kind: isEvent(sport) ? "participant" : "team",
-                name: isEvent(sport) ? "Fictional athlete " + (index + 1) : name + " " + sport })),
+            members: sports.flatMap(sport => ["Men","Women"].map(category => ({
+                sport, category, kind: isEvent(sport) ? "participant" : "team",
+                format: isEvent(sport) ? sport === "Athletics" ? "individual" : "relay" : ["Badminton","Tennis","Table Tennis"].includes(sport) ? "doubles" : "team",
+                name: isEvent(sport) ? name + " " + category + " entrant " + (index + 1) : name + " " + category + " " + sport,
+            }))),
         }, auth);
         institutions.push(data);
     }
@@ -41,11 +49,12 @@ async function main() {
     for (let i = 0; i < count; i++) {
         const sport = sports[i % sports.length];
         const event = isEvent(sport);
+        const category = (i + Math.floor(i / sports.length)) % 2 ? "Women" : "Men";
         const finished = i >= Math.max(24, count - 4);
         const { data: { user } } = await request("/api/auth/users", "POST",
             { ...volunteer(i), name: "Synthetic volunteer " + i, allowedSports: [sport] }, auth);
         const participants = (event ? institutions : [institutions[i % 4], institutions[(i + 1) % 4]])
-            .map(inst => ({ institutionId: inst._id, memberId: inst.members.find(member => member.sport === sport)._id }));
+            .map(inst => ({ institutionId: inst._id, memberId: inst.members.find(member => member.sport === sport && member.category === category)._id }));
         const rules = sport === "Aquatics" ? { event: "Freestyle", distance: 100 } : sport === "Athletics"
             ? { event: i % 2 ? "Long jump" : "100 m", distance: i % 2 ? 0 : 100,
                 ...(i % 2 && { measure: "distance", unit: "m" }) } : {};
@@ -58,9 +67,9 @@ async function main() {
         if (finished && ["Hockey", "Water Polo"].includes(sport)) Object.assign(rules, { periods: 1 });
         let { data: match } = await request("/api/matches", "POST", {
             sport, title: "Synthetic fixture " + String(i).padStart(3, "0"), assignedScorer: user.id,
-            participants, startsAt: new Date(Date.UTC(2030, 1, 10, 9, i * 5)).toISOString(),
-            day: 0, venue: "Synthetic court or venue " + (1 + i % 8), stage: finished ? "Final" : "Pool",
-            category: i % 2 ? "Women" : "Men", ruleVersion: version._id, rules,
+            participants, startsAt: new Date(Date.UTC(2030, 1, 10 + Math.floor(i / Math.ceil(count / 3)), 4, (i % 10) * 30)).toISOString(),
+            day: Math.floor(i / Math.ceil(count / 3)), venue: venues[i % 8], acceptConflicts: true, stage: finished ? "Final" : "Pool",
+            category, ruleVersion: version._id, rules,
         }, auth);
         if (i % 5 !== 0 || finished) {
             match = (await send(match, auth, "START", {})).match;
