@@ -10,8 +10,12 @@ async function main() {
     }
     await mongoose.connect(config.mongoUri);
     await User.init();
+    if (config.synthetic) throw new Error("Use the synthetic seeder for demo accounts");
+    if (config.festivalMode === "real" && await User.exists({})) {
+        throw new Error("Initial Head bootstrap requires an empty user collection");
+    }
     await User.create({ role: "head", name: "Head of Live Sports", username: process.env.HEAD_USERNAME,
         passwordHash: await bcrypt.hash(password, 12) });
-    console.log("Head created. Sign in at " + config.portalOrigin + "/scorekeeper/");
+    console.log("Head created. Sign in at " + config.portalOrigin + "/festival-admin/");
 }
 main().catch(err => { console.error(err.message); process.exitCode = 1; }).finally(() => mongoose.disconnect());

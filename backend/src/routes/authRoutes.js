@@ -32,6 +32,25 @@ router.post("/logout", protect, csrf, async (req, res) => {
     await Session.deleteOne({ _id: req.session._id });
     res.clearCookie(cookieName, cookieOptions).sendStatus(204);
 });
+const passwordLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-8",
+    legacyHeaders: false, skipSuccessfulRequests: true, keyGenerator: req => req.user.id,
+    message: { message: "Too many password change attempts. Try again later." } });
+router.post("/password", protect, csrf, passwordLimit, async (req, res) => {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!validPassword(currentPassword) || !validPassword(newPassword) || currentPassword === newPassword) {
+        return res.status(400).json({ message: "Enter your current password and a different password of at least 12 characters and at most 72 bytes." });
+    }
+    const user = await User.findOne({ _id: req.user._id, isActive: true,
+        sessionVersion: req.session.version }).select("+passwordHash");
+    if (!user || !await bcrypt.compare(currentPassword, user.passwordHash)) {
+        return res.status(401).json({ message: "Current password is incorrect or your session has expired." });
+    }
+    const changed = await User.updateOne({ _id: user._id, isActive: true, sessionVersion: req.session.version }, {
+        $set: { passwordHash: await bcrypt.hash(newPassword, 12) }, $inc: { sessionVersion: 1 },
+    });
+    if (!changed.modifiedCount) return res.status(409).json({ message: "Your account changed. Sign in again." });
+    res.clearCookie(cookieName, cookieOptions).sendStatus(204);
+});
 router.get("/users", protect, requireHead, async (_req, res) => {
     res.json((await User.find({ role: "scorer" }).sort({ username: 1 })).map(u => u.toSafeJSON()));
 });

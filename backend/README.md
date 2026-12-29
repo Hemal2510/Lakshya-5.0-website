@@ -100,3 +100,5 @@ The expected 10/100 workload met the 500 ms p95 target. The 20/500 stress run ex
 ## Phase 3 operations
 
 The latest live website, Head dashboard, scorekeeper and import instructions are in [the Phase 3 guide](PHASE3.md). Use that guide for the integrated demo and current validation results.
+
+For the real festival setup on the local live branch, see [the real operations runbook](OPERATIONS.md). The synthetic guide remains available for isolated testing.

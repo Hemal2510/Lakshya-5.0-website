@@ -128,6 +128,8 @@ function showLogin() {
     fixtures.clear();
     byId("workspace").hidden = true;
     byId("logout").hidden = true;
+    byId("password-toggle").hidden = true;
+    closePasswordPanel();
     byId("login").hidden = false;
     setConnection("Sign-in required", "warn");
 }
@@ -553,6 +555,7 @@ async function enter(auth) {
     byId("login").hidden = true;
     byId("workspace").hidden = false;
     byId("logout").hidden = false;
+    byId("password-toggle").hidden = false;
     byId("head").hidden = auth.user.role !== "head";
     byId("assignment").textContent = auth.user.role === "head" ? "Head of Live Sports" :
         "Assigned sports: " + (auth.user.allowedSports.join(", ") || "None");
@@ -581,6 +584,34 @@ byId("login").querySelector("form").onsubmit = async event => {
         await enter(auth);
         if (!pending) status("Signed in.", "ok");
     } catch (err) { showError(err); }
+};
+function closePasswordPanel() {
+    byId("password-panel").hidden = true;
+    byId("password-panel").querySelector("form").reset();
+    byId("password-toggle").setAttribute("aria-expanded", "false");
+}
+byId("password-toggle").onclick = () => {
+    if (!byId("password-panel").hidden) { closePasswordPanel(); return; }
+    byId("password-panel").hidden = false;
+    byId("password-toggle").setAttribute("aria-expanded", "true");
+    byId("password-panel").querySelector("input").focus();
+};
+byId("password-panel").querySelector("form").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { currentPassword, newPassword, confirmPassword } = Object.fromEntries(new FormData(form));
+    if (newPassword !== confirmPassword) { status("The new passwords do not match."); return; }
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    try {
+        await api("/api/auth/password", "POST", { currentPassword, newPassword });
+        showLogin();
+        status("Password changed. Sign in with your new password.");
+    } catch (err) {
+        status(err.message || "Password could not be changed.");
+    } finally {
+        submit.disabled = false;
+    }
 };
 byId("logout").onclick = async () => {
     try {

@@ -20,7 +20,7 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
     const clients = [];
     function launch() {
         child = spawn(process.execPath, ["src/server.js"], { stdio: "inherit",
-            env: { ...process.env, NODE_ENV: "test", PORT: String(port), PORTAL_ORIGIN: base,
+            env: { ...process.env, NODE_ENV: "test", FESTIVAL_MODE: "test", PORT: String(port), PORTAL_ORIGIN: base,
                 HOST: "127.0.0.1", MONGO_URI: uri } });
     }
     async function stop() {
@@ -296,6 +296,26 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         assert.match(exported.data,/Imported Fixture/);
         const audit=await call(baseAdmin+"/audit",{auth:head});
         assert(audit.data.some(event=>event.action==="bulk-import"&&event.status==="complete"));
+        const oldSession = await login("head");
+        const rotated = "Another-Test-Password-16";
+        const credentials = { currentPassword: password, newPassword: rotated };
+        assert.equal((await post("/api/auth/password",credentials,"")).status,401);
+        assert.equal((await call("/api/auth/password",{method:"POST",auth:head,body:credentials,csrf:false})).status,403);
+        assert.equal((await call("/api/auth/password",{method:"POST",auth:head,body:credentials,origin:"http://wrong.invalid"})).status,403);
+        assert.equal((await post("/api/auth/password",{ ...credentials,currentPassword:"Incorrect-Password-41" })).status,401);
+        assert.equal((await call("/api/auth/me",{auth:head})).status,200);
+        assert.equal((await post("/api/auth/password",credentials)).status,204);
+        assert.equal((await call("/api/auth/me",{auth:head})).status,401);
+        assert.equal((await call("/api/auth/me",{auth:oldSession})).status,401);
+        assert.equal((await post("/api/auth/login",{username:"head",password},"")).status,401);
+        const resumedHead = await login("head",rotated);
+        assert.equal((await call(baseAdmin+"/settings",{auth:resumedHead})).status,200);
+        const forbiddenHead = await post("/api/auth/users",{username:"not-an-admin",name:"Test scorer",
+            password,allowedSports:["Football"],role:"head"},resumedHead);
+        assert.equal(forbiddenHead.status,201);
+        assert.equal((await User.findOne({username:"not-an-admin"})).role,"scorer");
+        assert.equal(await User.countDocuments({role:"head",isActive:true}),1);
+
 
 
     } finally {

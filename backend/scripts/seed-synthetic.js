@@ -1,5 +1,6 @@
 const { guard, assertSyntheticServer, database, base, sports, head, volunteer, login, request, send } = require("./synthetic");
 guard();
+process.env.FESTIVAL_MODE = "synthetic";
 process.env.MONGO_URI = database;
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");

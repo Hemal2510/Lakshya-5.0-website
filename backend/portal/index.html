@@ -22,6 +22,7 @@
       </div>
       <div class="portal-header-actions">
         <p id="connection" class="status-pill" role="status">Connecting…</p>
+        <button id="password-toggle" class="btn-muted" type="button" aria-controls="password-panel" aria-expanded="false" hidden>Change password</button>
         <button id="logout" class="btn-muted" hidden>Sign out</button>
       </div>
     </header>
@@ -35,6 +36,16 @@
         <label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
         <button type="submit" class="btn-primary">Sign in</button>
+      </form>
+    </section>
+
+    <section id="password-panel" class="login-card" hidden>
+      <h2>Change password</h2>
+      <form>
+        <label>Current password <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+        <label>New password <input name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Confirm new password <input name="confirmPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+        <button type="submit" class="btn-primary">Save and sign out</button>
       </form>
     </section>
 

@@ -141,3 +141,5 @@ Lakshya 5.0 aims to deliver a cinematic, modern, and immersive web experience in
 ## Live sports and festival management
 
 Phase 3 includes the public live festival, protected scorekeeper portal, Head dashboard, and CSV/XLSX imports. See [the Phase 3 operations and verification guide](backend/PHASE3.md) for demo credentials, setup, routes, templates, testing and deployment requirements.
+
+For live festival administration, local startup, storage and recovery, see [the real operations runbook](backend/OPERATIONS.md).

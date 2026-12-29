@@ -13,7 +13,7 @@ async function waitReady() {
 function launch() {
     const origin = new URL(base);
     return spawn(process.execPath, ["src/server.js"], { stdio: "inherit",
-        env: { ...process.env, MONGO_URI: database, PORTAL_ORIGIN: base,
+        env: { ...process.env, FESTIVAL_MODE: "synthetic", MONGO_URI: database, PORTAL_ORIGIN: base,
             PORT: origin.port || "80", HOST: "127.0.0.1" } });
 }
 async function stop(child) {
