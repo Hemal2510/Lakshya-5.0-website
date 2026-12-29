@@ -47,3 +47,14 @@ test("all 12 scoreboards render the authoritative sport-specific payload", () =>
         assert.equal(matchPath(match),"/live/"+(scoring.isEvent(sport)?"event":"match")+"/one");
     }
 });
+
+test("navigation scroll prioritizes history restoration, anchors and page changes", () => {
+    const { scrollIntent } = load("../../components/ui/NavigationScroll.tsx");
+    const previous = { pathname: "/live/schedule", hash: "" };
+    const saved = { left: 0, top: 640 };
+    assert.deepEqual(scrollIntent(previous, { ...previous }, "PUSH"), {});
+    assert.deepEqual(scrollIntent(previous, { pathname: "/live", hash: "" }, "PUSH"), { position: { left: 0, top: 0 } });
+    assert.deepEqual(scrollIntent(previous, { ...previous, hash: "#day-2" }, "PUSH"), { hash: "#day-2" });
+    assert.deepEqual(scrollIntent(null, { pathname: "/", hash: "#venue" }, "POP"), { hash: "#venue" });
+    assert.deepEqual(scrollIntent(previous, { pathname: "/", hash: "#venue" }, "POP", saved), { position: saved });
+});

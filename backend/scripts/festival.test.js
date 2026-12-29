@@ -28,7 +28,7 @@ test("Excel import accepts dates and rejects formula cells", async () => {
 test("canonical aliases resolve once; duplicate and ambiguous institutions fail", () => {
     const values=[{_id:"one",name:"Aster University",shortName:"AU",aliases:["Aster College"]}];
     assert.equal(resolveInstitution(values,"  aster college ")._id,"one");
-    assert.throws(()=>assertUniqueInstitution(institutionInput({name:"Other",shortName:"Other",aliases:["AU"]}),values),/already owns/);
+    assert.throws(()=>assertUniqueInstitution(institutionInput({name:" au "}),values),/already owns/);
     assert.throws(()=>resolveInstitution([...values,{_id:"two",name:"Second",shortName:"AU"}],"AU"),/Ambiguous/);
 });
 

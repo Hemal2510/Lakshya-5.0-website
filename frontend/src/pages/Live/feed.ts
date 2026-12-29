@@ -22,16 +22,16 @@ type SportState = {
     runsRequired?: number; ballsRemaining?: number; wicketsRemaining?: number; runRate?: number; requiredRate?: number;
     rankings?: ResultRow[]; completion?: string; detectedResult?: Result;
 };
-export type Institution = { _id: string; name: string; shortName: string; logo?: string; members: { sport: string }[] };
+export type Institution = { _id: string; name: string; members: { sport: string }[] };
 export type Match = {
     id: string; sport: string; title: string; category?: string; stage?: string; venue: string;
     startsAt: string; day?: number; status: string; scoreA: string; scoreB: string; teamA?: string; teamB?: string;
-    participants: { name: string; institution?: string; institutionId?: string; logo?: string }[];
+    participants: { name: string; institution?: string; institutionId?: string; }[];
     rules: { bestOf?: number; event?: string; unit?: string; distance?: number };
     sportState: SportState; result?: Result; resultStatus: string; revision: number; serverTime: string; receivedAt?: number;
     clock?: { elapsedMs: number; startedAt?: string; durationMs: number; mode: string };
 };
-export type Standing = { id: string; name: string; shortName: string; logo?: string; rank: number; points: number;
+export type Standing = { id: string; name: string; rank: number; points: number;
     medals: { gold: number; silver: number; bronze: number }; sports: Record<string, { points: number; medals: Standing["medals"] }> };
 export type Competition = { id: string; title: string; sport: string; category: string;
     placements: { institutionId: string; rank: number; medal?: string }[] };

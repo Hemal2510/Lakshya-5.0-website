@@ -26,14 +26,8 @@ export const resultLabel = (match: Match, result?: Result) => {
     return (result.winner === "A" ? match.teamA : match.teamB) + " won" +
         (result.margin === undefined ? "" : " by " + result.margin + " " + result.unit);
 };
-export function Club({ institution, name, logo, short = false }: {
-    institution?: Institution; name?: string; logo?: string; short?: boolean;
-}) {
-    const label = institution ? (short ? institution.shortName : institution.name) : name || "Institution";
-    const image = institution?.logo || logo;
-    return <span className="live-club">{image ? <img src={image} alt="" loading="lazy" /> :
-        <span className="live-monogram" aria-hidden="true">{label.split(" ").slice(0, 2).map(word => word[0]).join("")}</span>}
-        <span>{label}</span></span>;
+export function Club({ institution, name }: { institution?: Institution; name?: string }) {
+    return <span className="live-club">{institution?.name || name || "Institution"}</span>;
 }
 export function Clock({ match }: { match: Match }) {
     const [now, setNow] = useState(Date.now);
@@ -72,7 +66,7 @@ export function Scoreboard({ match, institutions }: { match: Match; institutions
             <p>{match.venue} · {new Date(match.startsAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
             {!s.rankings && <div className="live-scoreline">{(["A", "B"] as const).map((side, index) => <div key={side}>
                 {club(index) ? <Link to={"/live/institutions/" + club(index)!._id}><Club institution={club(index)} /></Link> :
-                    <Club name={match.participants[index]?.institution} logo={match.participants[index]?.logo} />}
+                    <Club name={match.participants[index]?.institution} />}
                 <span>{match.participants[index]?.name || (side === "A" ? match.teamA : match.teamB)}</span>
                 <strong>{(side === "A" ? match.scoreA : match.scoreB)}</strong>
             </div>)}</div>}

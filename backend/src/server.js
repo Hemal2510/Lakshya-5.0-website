@@ -28,7 +28,7 @@ app.use(helmet({ contentSecurityPolicy: { directives: {
     connectSrc: ["'self'", config.portalOrigin.replace(/^http/, "ws")],
 } } }));
 app.use((req, res, next) => {
-    if (req.path.startsWith("/api/festival/admin/import/") || /^\/api\/festival\/admin\/institutions\/[^/]+\/logo$/.test(req.path)) return next();
+    if (req.path.startsWith("/api/festival/admin/import/")) return next();
     return express.json({ limit: "32kb" })(req, res, next);
 });
 app.use("/api", cors({ origin: config.clientOrigins, methods: ["GET"] }), require("./routes/festivalRoutes"));

@@ -8,7 +8,7 @@ const { csv, parseFile } = require("./spreadsheets");
 const service = require("./festival");
 
 const templates = {
-    institutions: [["Institution name", "Short name", "Aliases", "Logo URL"], ["Aster Institute", "ASTER", "Aster College;Aster University", ""]],
+    institutions: [["Institution name"], ["Aster Institute"]],
     teams: [["Institution", "Name", "Sport", "Category", "Format"], ["ASTER", "Aster Football A", "Football", "Men", "team"]],
     participants: [["Institution", "Name", "Sport", "Category", "Format"], ["ASTER", "Fictional Entrant", "Athletics", "Women", "individual"]],
     fixtures: [["Fixture code","Title","Sport","Day","Start (ISO with timezone)","Venue","Category","Stage","Duration (minutes)","Institution A","Team A","Institution B","Team B","Scorekeeper username"],
@@ -17,7 +17,7 @@ const templates = {
         ["athletics-001","100 m final","Athletics","1","2030-02-10T10:00:00+05:30","Track","Women","Final","30","ASTER:Fictional Entrant;CEDAR:Fictional Runner",""]],
 };
 const required = {
-    institutions: ["institution name","short name"],
+    institutions: ["institution name"],
     teams: ["institution","name","sport"], participants: ["institution","name","sport"],
     fixtures: ["fixture code","title","sport","day","start (iso with timezone)","venue","institution a","team a","institution b","team b"],
     events: ["fixture code","title","sport","day","start (iso with timezone)","venue","entrants (institution:name;...)"],
@@ -36,7 +36,7 @@ async function preview(type, file, voice = {}) {
     function member(inst, name, sport, category) {
         const eligible = inst.members.filter(row => service.same(row.name, name) && row.sport === sport &&
             (!row.category || service.same(row.category, category)));
-        assert(inst.active !== false && eligible.length === 1, "Entrant not found or ambiguous: " + name + " (" + inst.shortName + ")");
+        assert(inst.active !== false && eligible.length === 1, "Entrant not found or ambiguous: " + name + " (" + inst.name + ")");
         return { institutionId: String(inst._id), memberId: String(eligible[0]._id) };
     }
     for (const row of parsed.rows) {
@@ -47,8 +47,7 @@ async function preview(type, file, voice = {}) {
             assert(!row.error, row.error);
             assert(required[type].every(key => Boolean(v[key])), "Complete the required columns");
             if (type === "institutions") {
-                const data = service.institutionInput({ name: v["institution name"], shortName: v["short name"],
-                    aliases: (v.aliases || "").split(";").map(value => value.trim()).filter(Boolean), logo: v["logo url"] || "" });
+                const data = service.institutionInput({ name: v["institution name"] });
                 service.assertUniqueInstitution(data, [...institutions, ...imported]);
                 imported.push({ ...data, _id: "row-" + row.line });
                 plan = { data };

@@ -223,17 +223,39 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         const baseAdmin = "/api/festival/admin";
         const csvUpload = (filename, text) => ({ filename, data: Buffer.from(text).toString("base64") });
         const post = (path, body, auth = head) => call(path, { method: "POST", auth, body });
-        const upload = csvUpload("institutions.csv", "Institution name,Short name,Aliases\nStarlight Institute,STAR,Starlight College");
+        const upload = csvUpload("institutions.csv", "Institution name\nStarlight Institute");
         assert.equal((await post(baseAdmin + "/import/institutions/preview", upload, scorer)).status, 401);
         assert.equal((await post(baseAdmin + "/import/institutions/preview", upload, other)).status, 403);
         assert.equal((await post(baseAdmin + "/import/institutions/preview", upload)).data[0].label, "Starlight Institute");
         assert.equal((await post(baseAdmin + "/import/institutions/commit", upload)).data.created, 1);
         assert.equal((await post(baseAdmin + "/import/institutions/commit", upload)).status, 409);
-        const college = (await call("/api/institutions")).data.find(row => row.shortName === "STAR");
+        const institutionWorkbook = new (require("exceljs").Workbook)();
+        const institutionSheet = institutionWorkbook.addWorksheet("Institutions");
+        institutionSheet.addRows([["Institution name"], ["Spreadsheet University"]]);
+        const institutionUpload = { filename:"institutions.xlsx",
+            data:Buffer.from(await institutionWorkbook.xlsx.writeBuffer()).toString("base64") };
+        assert.equal((await post(baseAdmin + "/import/institutions/commit", institutionUpload)).data.created, 1);
+        const manual = await post("/api/institutions", { name: "Name Only University" });
+        assert.equal(manual.status, 201);
+        assert.match(manual.data._id, /^[a-f0-9]{24}$/);
+        assert.equal((await post("/api/institutions", { name: " name   only university " })).status, 409);
+        const legacy = await require("../src/models/Institution").create({
+            name: "Legacy University", shortName: "LU", aliases: ["Legacy College"], logo: "https://example.org/legacy.png",
+        });
+        assert.equal((await post("/api/institutions", { name: "Legacy College" })).status, 409);
+        const edit = await call("/api/institutions/"+legacy.id, {
+            method:"PATCH",auth:head,body:{name:"Legacy Institute"},
+        });
+        assert.equal(edit.status,200);
+        assert.equal(edit.data._id,legacy.id);
+        const legacyStored = await require("../src/models/Institution").findById(legacy.id);
+        assert.deepEqual(legacyStored.aliases, ["Legacy College"]);
+        assert.equal(legacyStored.logo,"https://example.org/legacy.png");
+        const college = (await call("/api/institutions")).data.find(row => row.name === "Starlight Institute");
         const sports = require("../src/scoring").SPORTS;
-        const roster = sports.map(sport => ["Starlight College","Starlight " + sport,sport,"Men","team"].join(","));
-        roster.push("STAR,Starlight Football Women,Football,Women,team", "STAR,Starlight Football B,Football,Men,team",
-            "STAR,Starlight Relay,Athletics,Women,relay");
+        const roster = sports.map(sport => ["Starlight Institute","Starlight " + sport,sport,"Men","team"].join(","));
+        roster.push("Starlight Institute,Starlight Football Women,Football,Women,team", "Starlight Institute,Starlight Football B,Football,Men,team",
+            "Starlight Institute,Starlight Relay,Athletics,Women,relay");
         const rosterResponse = await post(baseAdmin + "/import/teams/commit",
             csvUpload("teams.csv","Institution,Name,Sport,Category,Format\n" + roster.join("\n")));
         assert.equal(rosterResponse.status, 200, JSON.stringify(rosterResponse.data));
@@ -244,7 +266,7 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         const workbook = new (require("exceljs").Workbook)();
         const sheet = workbook.addWorksheet("Participants");
         sheet.addRow(["Institution","Name","Sport","Category","Format"]);
-        sheet.addRow(["STAR","Fictional Swimmer","Aquatics","Women","individual"]);
+        sheet.addRow(["Starlight Institute","Fictional Swimmer","Aquatics","Women","individual"]);
         const xlsx = { filename:"participants.xlsx",data:Buffer.from(await workbook.xlsx.writeBuffer()).toString("base64") };
         assert.equal((await post(baseAdmin + "/import/participants/commit", xlsx)).data.created, 1);
 
@@ -254,7 +276,7 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         } });
         assert.equal(config.status, 200, JSON.stringify(config.data));
         const prefix = "Fixture code,Title,Sport,Day,Start (ISO with timezone),Venue,Category,Stage,Duration (minutes),Institution A,Team A,Institution B,Team B\n";
-        const csvRow = "alpha-01,Imported Fixture,Football,1,2030-01-01T08:00:00+05:30,Field 9,Men,Pool,60,STAR,Starlight Football,Cedar,Cedar team";
+        const csvRow = "alpha-01,Imported Fixture,Football,1,2030-01-01T08:00:00+05:30,Field 9,Men,Pool,60,Starlight Institute,Starlight Football,Cedar,Cedar team";
         const invalid = await post(baseAdmin + "/import/fixtures/preview", csvUpload("fixtures.csv",prefix + csvRow.replace("01T08","32T08")));
         assert.match(invalid.data[0].error,/valid date/);
         const wrong = await post(baseAdmin + "/import/fixtures/preview", csvUpload("fixtures.csv",prefix + csvRow.replace(",Football,",",Chess,")));
@@ -275,21 +297,12 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         assert.equal((await post(baseAdmin+"/bulk/commit",reschedule)).data.rows[0].status,"updated");
         assert.equal((await post(baseAdmin+"/bulk/commit",reschedule)).status,409);
         const updatedInstitution=await call("/api/institutions/"+college._id,{method:"PATCH",auth:head,body:{
-            name:"Starlight University",logo:"https://example.org/starlight.png",
+            name:"Starlight University",
         }});
         assert.equal(updatedInstitution.status,200,JSON.stringify(updatedInstitution.data));
         const canonical=await call("/api/matches/"+imported.id);
         assert.equal(canonical.data.participants[0].institution,"Starlight University");
-        assert.equal(canonical.data.participants[0].logo,"https://example.org/starlight.png");
         assert.equal(canonical.data.participants[0].institutionId,college._id);
-        const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jTlQAAAAASUVORK5CYII=", "base64");
-        const logo = await call(baseAdmin+"/institutions/"+college._id+"/logo",{method:"PUT",auth:head,
-            body:{data:image.toString("base64")}});
-        assert.equal(logo.status,200,JSON.stringify(logo.data));
-        const logoResponse = await fetch(base+logo.data.logo);
-        assert.equal(logoResponse.headers.get("content-type"),"image/png");
-        assert.deepEqual(Buffer.from(await logoResponse.arrayBuffer()),image);
-        assert.equal((await call("/api/matches/"+imported.id)).data.participants[0].logo,logo.data.logo);
         const exported=await call(baseAdmin+"/export/schedule",{auth:head});
         assert.equal(exported.status,200);
         assert.match(exported.data,/Starlight University/);

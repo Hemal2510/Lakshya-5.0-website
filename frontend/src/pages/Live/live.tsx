@@ -31,7 +31,7 @@ function MatchCard({ match, feed }: { match: Match; feed: Feed }) {
             (["A", "B"] as const).map((side, index) => {
                 const entrant = match.participants[index];
                 return <div className="live-side" key={side}>
-                    <Club institution={feed.institutions.find(i => i._id === entrant?.institutionId)} name={entrant?.institution || (side === "A" ? match.teamA : match.teamB)} short />
+                    <Club institution={feed.institutions.find(i => i._id === entrant?.institutionId)} name={entrant?.institution || (side === "A" ? match.teamA : match.teamB)} />
                     <strong>{match.status === "scheduled" ? "—" : (side === "A" ? match.scoreA : match.scoreB)}</strong>
                 </div>;
             })}
@@ -48,7 +48,7 @@ function Heading({ icon, title, link, label }: { icon?: React.ReactNode; title: 
 }
 function StandingsTable({ rows, feed }: { rows: Standing[]; feed: Feed }) {
     return rows.length ? <DataTable headers={["Rank", "Institution", "Points", "Gold", "Silver", "Bronze"]}
-        rows={rows.map(row => [row.rank, <Link to={instPath(row.id)}><Club institution={feed.institutions.find(i => i._id === row.id)} name={row.name} logo={row.logo} /></Link>,
+        rows={rows.map(row => [row.rank, <Link to={instPath(row.id)}><Club institution={feed.institutions.find(i => i._id === row.id)} name={row.name} /></Link>,
             <strong>{row.points}</strong>, row.medals.gold, row.medals.silver, row.medals.bronze])} /> : <Empty>No standings have been published.</Empty>;
 }
 function Schedule({ feed, items, compact = false }: { feed: Feed; items: Match[]; compact?: boolean }) {

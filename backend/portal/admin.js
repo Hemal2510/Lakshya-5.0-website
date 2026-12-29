@@ -241,7 +241,7 @@ function fixtureEditor(parent, match) {
         if (match) return;
         const registered = registries.filter(i=>i.active !== false).flatMap(i=>i.members
             .filter(m=>m.sport===sport.value && (!m.category || m.category.toLowerCase()===category.value.toLowerCase()))
-            .map(m=>[i._id+":"+m._id,i.shortName+" · "+m.name]));
+            .map(m=>[i._id+":"+m._id,i.name+" · "+m.name]));
         entrantArea.replaceChildren();
         const search = optional(field(entrantArea,"entrantSearch","Find institution or entrant","search"));
         const menus = [];
@@ -333,26 +333,13 @@ function rosterPanel(panel, memberMode=false) {
         if(!memberMode) {
             const create=labeledForm(section,inst?"Edit institution":"Register institution","Save institution",async (_f,data)=>{
                 const item=await api("/api/institutions"+(inst?"/"+inst._id:""),inst?"PATCH":"POST",
-                    {...data,logo:data.logo || inst?.logo || "",aliases:listText(aliases.value),active:active.checked});
+                    inst ? { name:data.name,active:active.checked } : { name:data.name });
                 await model();
                 college.replaceChildren(new Option("Register a new institution",""),...registries.map(i=>new Option(i.name,i._id)));
                 college.value=item._id;listing();status("Institution saved.");
             });
             field(create.form,"name","Official institution name","text",inst?.name || "");
-            field(create.form,"shortName","Abbreviation","text",inst?.shortName || "");
-            const aliases=textArea(create.form,"Aliases (one per line)",inst?.aliases?.join("\n") || "");
-            optional(field(create.form,"logo","Replace logo with HTTPS URL","url",inst?.logo?.startsWith("https://") ? inst.logo : ""));
-            if(inst) {
-                const upload=labeledForm(section,"Upload institution logo","Save image",async()=>{
-                    const file=logo.files[0];
-                    if(!file || file.size>512000 || !/\.(png|webp|jpe?g)$/i.test(file.name)) throw Error("Choose a PNG, JPEG or WebP no larger than 500 KB.");
-                    const data=await fileBase64(file);
-                    await api("/api/festival/admin/institutions/"+inst._id+"/logo","PUT",{data});
-                    await model();listing();status("Canonical institution logo updated.");
-                });
-                const logo=field(upload.form,"logo","Image file","file");logo.accept="image/png,image/jpeg,image/webp";upload.finish();
-            }
-            const active=checkbox(create.form,"Active registration",inst?.active!==false);
+            const active=inst && checkbox(create.form,"Active registration",inst.active!==false);
             create.finish();
         } else {
             const add=labeledForm(section,"Register team or participant","Add roster entry",async (_f,data)=>{

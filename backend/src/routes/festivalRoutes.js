@@ -18,28 +18,6 @@ const { next, frequencies } = require("../../scripts/sport-simulation");
 const router = express.Router();
 const head = [protect, requireHead, csrf];
 const uploads = express.json({ limit: "1500kb" });
-router.get("/institutions/:id/logo", async (req, res) => {
-    const item = await Institution.findById(req.params.id).select("+logoData +logoType");
-    assert(item?.logoData, "Logo not found", 404);
-    res.type(item.logoType).set("Cache-Control", "public,max-age=300").send(item.logoData);
-});
-router.put("/festival/admin/institutions/:id/logo", ...head, uploads, async (req, res) => {
-    const { data } = req.body || {};
-    assert(typeof data === "string" && data.length <= 700000 && /^[A-Za-z0-9+/]+={0,2}$/.test(data),
-        "Upload a PNG, JPEG or WebP logo no larger than 500 KB");
-    const image = Buffer.from(data,"base64");
-    assert(image.length >= 12 && image.length <= 512000, "Invalid logo size");
-    const type = image.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? "image/png" :
-        image.subarray(0,3).equals(Buffer.from([255,216,255])) ? "image/jpeg" :
-        image.toString("ascii",0,4) === "RIFF" && image.toString("ascii",8,12) === "WEBP" ? "image/webp" : null;
-    assert(type, "Choose a PNG, JPEG or WebP image");
-    const result = await service.audited(req.user,"upload-institution-logo",req.params.id,{},() =>
-        Institution.findByIdAndUpdate(req.params.id,{ $set:{ logoData:image,logoType:type,
-            logo:"/api/institutions/"+req.params.id+"/logo?v="+Date.now() } },{ returnDocument:"after" }));
-    assert(result, "Institution not found", 404);
-    req.app.get("championshipChanged")();
-    res.json({ logo:result.logo });
-});
 router.get("/festival", async (_req, res) => {
     const { name, edition, days, venues, categories, finalized } = await service.settings();
     res.set("Cache-Control", "no-store").json({ name, edition, days, venues, categories, finalized, synthetic: config.synthetic });
@@ -82,12 +60,11 @@ router.get("/festival/admin/export/:type", protect, requireHead, async (req, res
     const type = req.params.type;
     let rows;
     if (type === "institutions") {
-        rows = [["Institution name","Short name","Aliases","Logo URL","Active"],
-            ...(await Institution.find()).map(i => [i.name,i.shortName,i.aliases.join(";"),i.logo,i.active])];
+        rows = [["Institution name"], ...(await Institution.find()).map(i => [i.name])];
     } else if (["teams","participants","roster"].includes(type)) {
         rows = [["Institution","Name","Sport","Category","Format","Kind"], ...(await Institution.find()).flatMap(i => i.members
             .filter(m => type === "roster" || m.kind === (type === "teams" ? "team" : "participant"))
-            .map(m => [i.shortName,m.name,m.sport,m.category,m.format,m.kind]))];
+            .map(m => [i.name,m.name,m.sport,m.category,m.format,m.kind]))];
     } else if (["schedule","results"].includes(type)) {
         const [matches, institutions] = await Promise.all([
             Match.find(type === "schedule" ? {} : { resultStatus: "official" }).sort({ startsAt: 1 }),

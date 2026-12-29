@@ -45,13 +45,6 @@ window.festivalBoard = (() => {
             for (const side of ["A", "B"]) {
                 const line = node("p", "");
                 const p = names(m, side);
-                if (p?.logo && /^https:\/\//i.test(p.logo)) {
-                    const image = document.createElement("img");
-                    image.src = p.logo;
-                    image.alt = "";
-                    image.width = image.height = 24;
-                    line.append(image, " ");
-                }
                 line.append(team(m, side) + " · " + m["score" + side] + (p?.institution ? " · " + p.institution : ""));
                 panel.append(line);
             }

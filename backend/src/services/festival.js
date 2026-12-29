@@ -53,15 +53,13 @@ async function configure(body, user) {
 }
 
 function institutionInput(body, existing = {}) {
-    const candidate = { name: existing.name, shortName: existing.shortName, aliases: existing.aliases || [],
-        logo: existing.logo, active: existing.active !== false, ...body };
-    const { name, shortName, aliases, logo, active } = candidate;
-    assert(typeof name === "string" && name.trim() && name.length <= 120 &&
-        typeof shortName === "string" && shortName.trim() && shortName.length <= 24 && strings(aliases, 30) &&
-        typeof active === "boolean" && (!logo || typeof logo === "string" && logo.length <= 500 && (/^https:\/\/[^\s]+$/i.test(logo) || logo === existing.logo)),
-    "Enter a name, short name, valid aliases and an optional HTTPS logo URL");
-    const data = { name: name.trim(), shortName: shortName.trim(), aliases: aliases.map(item => item.trim()), logo: logo || "", active };
-    return { ...data, identities: [...new Set(sortKeys(data))] };
+    const name = body.name === undefined ? existing.name : body.name;
+    const active = body.active === undefined ? existing.active !== false : body.active;
+    assert(typeof name === "string" && name.trim() && name.length <= 120 && typeof active === "boolean",
+        "Enter an institution name of at most 120 characters");
+    const data = { name: name.trim(), active };
+    return { ...data, identities: [...new Set(sortKeys({ ...data,
+        shortName: existing.shortName, aliases: existing.aliases }))] };
 }
 function resolveInstitution(values, label) {
     const key = normalize(label);
@@ -84,7 +82,9 @@ async function saveInstitution(body, id) {
     assert(Array.isArray(entries) && entries.length <= 150, "Invalid institution roster");
     const members = entries.map(memberInput);
     assert(new Set(members.map(item => item.identity)).size === members.length, "Duplicate roster entry");
-    return Institution.create({ ...data, members });
+    const institution = new Institution({ ...data, members });
+    institution.shortName = institution.id;
+    return institution.save();
 }
 function memberInput(body) {
     const { name, sport, kind, category = "", format = "" } = body;
@@ -178,7 +178,7 @@ async function prepareFixture(body, config) {
         const member = institution?.members.id(row.memberId);
         assert(member && member.sport === body.sport && (!member.category || same(input.category, member.category)),
             "Entrant is not registered for this sport and category");
-        return { institutionId: institution.id, memberId: member.id, name: member.name, institution: institution.name, logo: institution.logo };
+        return { institutionId: institution.id, memberId: member.id, name: member.name, institution: institution.name };
     });
     if (!scoring.isEvent(body.sport)) {
         input.teamA = input.participants[0].name;
@@ -198,11 +198,11 @@ async function prepareFixture(body, config) {
 }
 async function canonicalSnapshots(matches, snapshot) {
     const ids = [...new Set(matches.flatMap(m => m.participants.map(p => p.institutionId && String(p.institutionId)).filter(Boolean)))];
-    const records = new Map((await Institution.find({ _id: { $in: ids } }).select("name logo").lean())
+    const records = new Map((await Institution.find({ _id: { $in: ids } }).select("name").lean())
         .map(inst => [String(inst._id), inst]));
     return matches.map(m => ({ ...snapshot(m), participants: m.participants.map(p => {
         const registry = records.get(String(p.institutionId));
-        return { ...p.toObject(), ...(registry && { institution: registry.name, logo: registry.logo }) };
+        return { ...p.toObject(), ...(registry && { institution: registry.name }) };
     }) }));
 }
 module.exports = { settings, configure, audited, institutionInput, resolveInstitution, assertUniqueInstitution, saveInstitution,
