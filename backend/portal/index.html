@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lakshya scorekeeper</title><link rel="stylesheet" href="/scorekeeper/portal.css">
+<script src="/socket.io/socket.io.js" defer></script><script src="/scorekeeper/portal.js" defer></script>
+</head><body><main>
+<header><h1>Lakshya scorekeeper</h1><p id="connection" role="status">Connecting…</p><button id="logout" hidden>Sign out</button></header>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="login" hidden><h2>Sign in</h2><form>
+<label>Username <input name="username" autocomplete="username" autocapitalize="none" required></label>
+<label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">Sign in</button></form></section>
+<section id="workspace" hidden>
+<p id="assignment"></p><section id="fixtures" aria-label="Fixtures"></section>
+<section id="match" aria-label="Active match"></section>
+<details id="head" hidden><summary>Head dashboard</summary><section id="accounts"></section><section id="schedule"></section></details>
+</section>
+</main></body></html>

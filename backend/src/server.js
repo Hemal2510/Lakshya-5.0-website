@@ -1,0 +1,54 @@
+const http = require("node:http");
+const path = require("node:path");
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const mongoose = require("mongoose");
+const { Server } = require("socket.io");
+const config = require("./config/config");
+const connectDB = require("./config/db");
+const User = require("./models/user");
+const Match = require("./models/Match");
+const Session = require("./models/Session");
+const { initSocket } = require("./socket/socketHandler");
+
+const app = express();
+const server = http.createServer(app);
+const portalOrigins = [config.portalOrigin, ...config.clientOrigins];
+const io = new Server(server, { cors: { origin: portalOrigins }, maxHttpBufferSize: 16 * 1024 });
+app.set("publish", initSocket(io));
+app.set("trust proxy", config.trustProxy);
+app.use(helmet({ contentSecurityPolicy: { directives: {
+    upgradeInsecureRequests: config.secureCookie ? [] : null,
+    connectSrc: ["'self'", config.portalOrigin.replace(/^http/, "ws")],
+} } }));
+app.use(express.json({ limit: "16kb" }));
+app.get("/api/health", (_req, res) => {
+    const ready = mongoose.connection.readyState === 1;
+    res.status(ready ? 200 : 503).json({ ok: ready, ...(config.synthetic && { synthetic: true }) });
+});
+if (config.synthetic && ["localhost", "127.0.0.1"].includes(config.host)) {
+    app.get("/api/synthetic/metrics", (_req, res) => res.json({
+        cpuUs: process.cpuUsage(), rssBytes: process.memoryUsage().rss,
+    }));
+}
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/matches", cors({ origin: config.clientOrigins, methods: ["GET"] }), require("./routes/matchRoutes"));
+app.use("/scorekeeper", express.static(path.join(__dirname, "../portal"), {
+    redirect: true, setHeaders: res => res.setHeader("X-Robots-Tag", "noindex, nofollow"),
+}));
+app.use((err, _req, res, _next) => {
+    const status = err.status || (err.code === 11000 ? 409 :
+        ["ValidationError", "CastError"].includes(err.name) ? 400 : 500);
+    if (status >= 500) console.error(err);
+    res.status(status).json({ message: status >= 500 ? "Service unavailable" :
+        err.code === 11000 ? "This identifier is already in use" : err.message, match: err.match });
+});
+
+async function start() {
+    await connectDB();
+    await Promise.all([User.init(), Session.init(), Match.init()]);
+    server.listen(config.port, config.host, () => console.log(`Scorekeeper portal: ${config.portalOrigin}/scorekeeper/`));
+}
+if (require.main === module) start().catch(err => { console.error(err); process.exit(1); });
+module.exports = { server, start };
