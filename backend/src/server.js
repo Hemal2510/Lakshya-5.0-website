@@ -17,9 +17,12 @@ const server = http.createServer(app);
 const portalOrigins = [config.portalOrigin, ...config.clientOrigins];
 const io = new Server(server, { cors: { origin: portalOrigins }, maxHttpBufferSize: 16 * 1024 });
 app.set("publish", initSocket(io));
+app.set("championshipChanged", () => io.to("championship").emit("championship:updated", { at: new Date().toISOString() }));
+io.on("connection", socket => socket.on("join:championship", () => socket.join("championship")));
 app.set("trust proxy", config.trustProxy);
 app.use(helmet({ contentSecurityPolicy: { directives: {
     upgradeInsecureRequests: config.secureCookie ? [] : null,
+    imgSrc: ["'self'", "data:", "https:"],
     connectSrc: ["'self'", config.portalOrigin.replace(/^http/, "ws")],
 } } }));
 app.use(express.json({ limit: "16kb" }));
@@ -32,8 +35,10 @@ if (config.synthetic && ["localhost", "127.0.0.1"].includes(config.host)) {
         cpuUs: process.cpuUsage(), rssBytes: process.memoryUsage().rss,
     }));
 }
+app.use("/api", cors({ origin: config.clientOrigins, methods: ["GET"] }), require("./routes/championshipRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/matches", cors({ origin: config.clientOrigins, methods: ["GET"] }), require("./routes/matchRoutes"));
+app.use("/festival-preview", express.static(path.join(__dirname, "../spectator")));
 app.use("/scorekeeper", express.static(path.join(__dirname, "../portal"), {
     redirect: true, setHeaders: res => res.setHeader("X-Robots-Tag", "noindex, nofollow"),
 }));
@@ -47,7 +52,10 @@ app.use((err, _req, res, _next) => {
 
 async function start() {
     await connectDB();
-    await Promise.all([User.init(), Session.init(), Match.init()]);
+    const Institution = require("./models/Institution");
+    const { ChampionshipRules, Competition } = require("./models/Championship");
+    await Promise.all([User.init(), Session.init(), Match.init(), Institution.init(),
+        ChampionshipRules.init(), Competition.init()]);
     server.listen(config.port, config.host, () => console.log(`Scorekeeper portal: ${config.portalOrigin}/scorekeeper/`));
 }
 if (require.main === module) start().catch(err => { console.error(err); process.exit(1); });

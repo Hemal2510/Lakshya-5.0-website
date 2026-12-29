@@ -3,7 +3,11 @@ const { authenticate } = require("../middleware/authMiddleware");
 const { execute } = require("../services/scoring");
 
 function initSocket(io) {
-    const publish = (event, match) => io.to(["all-matches", `sport:${match.sport}`, `match:${match.id}`]).emit(event, match);
+    const publish = (event, match, standingsChanged) => {
+        io.to(["all-matches", "sport:" + match.sport, "match:" + match.id]).emit(event, match);
+        if (standingsChanged) championshipChanged();
+    };
+    const championshipChanged = () => io.to("championship").emit("championship:updated", { at: new Date().toISOString() });
     io.on("connection", socket => {
         socket.on("join:all", () => socket.join("all-matches"));
         socket.on("leave:all", () => socket.leave("all-matches"));

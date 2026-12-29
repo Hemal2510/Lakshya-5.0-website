@@ -5,7 +5,10 @@ const { Schema } = mongoose;
 
 const participant = new Schema({
     name: { type: String, required: true, trim: true, maxlength: 100 },
-    institution: { type: String, trim: true, maxlength: 100 },
+    institutionId: { type: Schema.Types.ObjectId, ref: "Institution" },
+    memberId: Schema.Types.ObjectId,
+    institution: String,
+    logo: String,
 }, { _id: false });
 
 const event = new Schema({
@@ -17,6 +20,7 @@ const event = new Schema({
     at: { type: Date, required: true },
     reason: String,
     undoneCommandId: String,
+    data: Schema.Types.Mixed,
     before: Schema.Types.Mixed,
     after: Schema.Types.Mixed,
 }, { _id: false });
@@ -36,6 +40,10 @@ const schema = new Schema({
     day: { type: Number, min: 0, max: 365 },
     status: { type: String, enum: STATUSES, default: "scheduled" },
     assignedScorer: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    engineVersion: { type: Number, default: 1 },
+    ruleVersion: { type: Schema.Types.ObjectId, ref: "ChampionshipRules" },
+    resultStatus: { type: String, enum: ["live", "submitted", "official", "disputed"], default: "live" },
+    official: { type: Schema.Types.Mixed, default: null },
     rules: { type: Schema.Types.Mixed, default: {} },
     scoreA: { type: String, default: "0" },
     scoreB: { type: String, default: "0" },
@@ -46,9 +54,10 @@ const schema = new Schema({
     revision: { type: Number, default: 0 },
     eventCount: { type: Number, default: 0 },
     history: { type: [event], default: [], select: false },
-}, { timestamps: true });
+}, { timestamps: true, minimize: false });
 
 schema.index({ sport: 1, startsAt: 1 });
 schema.index({ status: 1, startsAt: 1 });
 schema.index({ day: 1, startsAt: 1 });
+schema.index({ "participants.institutionId": 1, startsAt: 1 });
 module.exports = mongoose.model("Match", schema);

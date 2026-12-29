@@ -82,9 +82,21 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         const scorer = await login(a.username);
         const other = await login("other-ref");
         assert.equal((await call("/api/auth/users", { auth: other })).status, 403);
+        const participants = [];
+        for (const name of ["Aster", "Cedar"]) {
+            const college = await call("/api/institutions", { method: "POST", auth: head,
+                body: { name, shortName: name, members: [{ name: name + " team", sport: "Football", kind: "team" }] } });
+            assert.equal(college.status, 201, JSON.stringify(college.data));
+            participants.push({ institutionId: college.data._id, memberId: college.data.members[0]._id });
+        }
+        const rules = await call("/api/championship/rules", { method: "POST", auth: head, body: {
+            label: "Integration fixtures and final placements", allocations: [{ type: "fixture", ranks: [5, 0] },
+                { type: "placement", ranks: [10, 4] }], tiebreak: ["gold"],
+        } });
+        assert.equal(rules.status, 201, JSON.stringify(rules.data));
         async function create(title, assignedScorer) {
             const response = await call("/api/matches", { method: "POST", auth: head, body: {
-                sport: "Football", title, teamA: "A", teamB: "B", venue: "Synthetic field",
+                sport: "Football", title, participants, ruleVersion: rules.data._id, rules: { periods: 1 }, venue: "Synthetic field",
                 startsAt: "2030-01-01T10:00:00Z", assignedScorer } });
             assert.equal(response.status, 201, JSON.stringify(response.data));
             return response.data;
@@ -105,8 +117,8 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         assert.equal((await patch(match, other, start)).status, 403);
         assert.equal((await patch(match, scorer, start, false)).status, 403);
         match = (await patch(match, scorer, start)).data.match;
-        const score = command(match, "SCORE:FOOTBALL_GOAL", { team: "A", delta: 1 });
-        const competing = command(match, "SCORE:FOOTBALL_GOAL", { team: "B", delta: 1 });
+        const score = command(match, "SCORE:POINT", { team: "A", delta: 1 });
+        const competing = command(match, "SCORE:POINT", { team: "B", delta: 1 });
         const [first, duplicateResult, conflict] = await Promise.all([
             patch(match, scorer, score), patch(match, scorer, score),
             patch(match, scorer, competing),
@@ -125,7 +137,7 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         match = undone.data.match;
         assert.equal(+match.scoreA + +match.scoreB, 0);
         viewer.disconnect();
-        const change = command(match, "SCORE:FOOTBALL_GOAL", { team: "B", delta: 1 });
+        const change = command(match, "SCORE:POINT", { team: "B", delta: 1 });
         const socketWrite = await s.timeout(3000).emitWithAck("scorer:counter", { matchId: match.id, ...change });
         assert.equal(socketWrite.ok, true, JSON.stringify(socketWrite));
         match = socketWrite.match;
@@ -143,6 +155,10 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         await call("/api/auth/users/" + a.id, { method: "PATCH", auth: head, body: { isActive: false } });
         assert.equal((await s.timeout(3000).emitWithAck("scorer:counter", { matchId: match.id,
             ...command(match, "PAUSE") })).status, 401);
+        const ticking = await patch(match, head, command(match, "SCORE:CLOCK_START"));
+        assert.equal(ticking.status, 200);
+        match = ticking.data.match;
+        const clock = match.clock;
         clients.forEach(client => client.close());
         await stop();
         launch();
@@ -150,7 +166,61 @@ test("MongoDB integration: assignment, sessions, atomic scoring, fan-out, reconn
         assert.equal((await call("/api/auth/me", { auth: head })).status, 200);
         assert.equal((await call("/api/matches/" + match.id)).data.revision, match.revision);
         const history = await call("/api/matches/" + match.id + "/history", { auth: head });
-        assert.deepEqual(history.data.map(event => event.revision), [1, 2, 3, 4]);
+        assert.deepEqual(history.data.map(event => event.revision), [1, 2, 3, 4, 5]);
+        assert.deepEqual((await call("/api/matches/" + match.id)).data.clock, clock);
+        const preview = await call("/festival-preview/");
+        assert.equal(preview.status, 200);
+        assert.match(preview.data, /Festival score preview/);
+        const listed = await call("/api/matches?institutionId=" + participants[0].institutionId);
+        assert.equal(listed.data.length, 2);
+        assert.equal(listed.data[0].assignedScorer, undefined);
+        assert.equal(listed.data[0].official, undefined);
+
+        const independentLive = (await patch(independent, head, command(independent, "START"))).data.match;
+        const [fixed, second] = await Promise.all([
+            patch(match, head, command(match, "SCORE:END_PERIOD")),
+            patch(independentLive, head, command(independentLive, "SCORE:POINT", { team: "A" })),
+        ]);
+        assert.equal(fixed.data.match.scoreA, "0");
+        assert.equal(second.data.match.scoreA, "1");
+        const standings = async () => (await call("/api/championship")).data;
+        async function officialChange(action, data = {}) {
+            const response = await patch(match, head, command(match, action, data));
+            assert.equal(response.status, 200, JSON.stringify(response.data));
+            return match = response.data.match;
+        }
+        match = fixed.data.match;
+        await officialChange("COMPLETE");
+        assert((await standings()).every(row => row.points === 0));
+        const approval = command(match, "APPROVE");
+        const both = await Promise.all([patch(match, head, approval), patch(match, head, approval)]);
+        assert(both.every(response => response.status === 200));
+        assert.equal(both.filter(response => response.data.duplicate).length, 1);
+        match = both[0].data.match;
+        assert.equal((await standings())[0].id, participants[1].institutionId);
+        assert.equal((await standings())[0].points, 5);
+        await officialChange("OFFICIAL_RESULT", { result: { kind: "winner", winner: "A" }, reason: "Referee decision" });
+        assert.equal((await standings())[0].id, participants[0].institutionId);
+        await officialChange("DISPUTE", { reason: "Formal appeal" });
+        assert((await standings()).every(row => row.points === 0));
+
+        const competition = await call("/api/competitions", { method: "POST", auth: head,
+            body: { sport: "Football", category: "Open", title: "Championship final", ruleVersion: rules.data._id } });
+        assert.equal(competition.status, 201);
+        const placementPath = "/api/competitions/" + competition.data.id + "/placements";
+        const placement = { commandId: randomUUID(), expectedRevision: 0, reason: "Final standings",
+            placements: participants.map((person, index) => ({ institutionId: person.institutionId, rank: index + 1 })) };
+        assert.equal((await call(placementPath, { method: "PUT", auth: head, body: placement })).status, 200);
+        assert.equal((await call(placementPath, { method: "PUT", auth: head, body: placement })).status, 200);
+        assert.equal((await standings())[0].points, 10);
+        const correction = { commandId: randomUUID(), expectedRevision: 1, reason: "Placement review",
+            placements: placement.placements.map(person => ({ ...person, rank: 3 - person.rank })) };
+        assert.equal((await call(placementPath, { method: "PUT", auth: head, body: correction })).status, 200);
+        assert.equal((await standings())[0].id, participants[1].institutionId);
+        const ledger = await call("/api/competitions/" + competition.data.id + "/ledger", { auth: head });
+        assert.equal(ledger.data.length, 2);
+        assert.equal(ledger.data[1].previousAwards[0].points, 10);
+
     } finally {
         clients.forEach(client => client.close());
         await stop();

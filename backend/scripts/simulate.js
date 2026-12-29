@@ -2,7 +2,7 @@ const { createInterface } = require("node:readline");
 const { io } = require("socket.io-client");
 const { MongoClient } = require(require.resolve("mongodb", { paths: [require.resolve("mongoose")] }));
 const { randomUUID } = require("node:crypto");
-const { guard, assertSyntheticServer, base, database, sports, head, volunteer, scoring, login, request, send, rng } = require("./synthetic");
+const { guard, assertSyntheticServer, base, database, head, volunteer, login, request, send, rng } = require("./synthetic");
 const { launch, stop } = require("./synthetic-server");
 guard();
 const matchCount = Number(process.env.MATCHES || 10);
@@ -15,7 +15,7 @@ if (![matchCount, spectatorCount, rounds].every(Number.isSafeInteger) || matchCo
     throw new Error("Invalid MATCHES, SPECTATORS, ROUNDS or SPEED");
 }
 const random = rng(seed);
-const sportsDelay = [1600, 2000, 850, 1000, 2500, 1250];
+const { next, frequencies } = require("./sport-simulation");
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let mode = process.argv.includes("--interactive") ? "paused" : "running";
 let reset = false;
@@ -79,11 +79,11 @@ async function main() {
     await assertSyntheticServer();
     const headAuth = await login(head);
     const result = await request("/api/matches/assigned", "GET", undefined, headAuth);
-    let fixtures = result.data.slice(0, matchCount);
+    let fixtures = result.data.filter(m => ["scheduled", "live", "paused"].includes(m.status)).slice(0, matchCount);
     if (fixtures.length !== matchCount) throw new Error("Seed at least MATCHES fixtures first");
     const auth = [];
     for (let i = 0; i < fixtures.length; i++) {
-        const session = await login(volunteer(i));
+        const session = await login(volunteer(Number(fixtures[i].title.split(" ").at(-1))));
         auth.push(session);
         const own = await request("/api/matches/assigned", "GET", undefined, session);
         let match = fixtures[i];
@@ -109,7 +109,7 @@ async function main() {
         slots.set(at, due);
     };
     const burst = process.argv.includes("--burst");
-    const periods = fixtures.map(match => sportsDelay[sports.indexOf(match.sport)]);
+    const periods = fixtures.map(match => frequencies[match.sport]);
     fixtures.forEach((_match, index) => {
         if (burst) {
             for (let round = 0; round < rounds; round++) add(round, index);
@@ -128,17 +128,20 @@ async function main() {
         lastSlot = slot;
         while (mode === "paused") await sleep(50);
         if (mode === "stopped") break;
-        const disconnected = process.argv.includes("--disconnect") && batch++ === 1 ? audience[0] : null;
+        const disconnected = process.argv.includes("--disconnect") && batch === 1 ? audience[0] : null;
+        batch++;
         disconnected?.socket.disconnect();
         const teams = indices.map(() => random() < 0.5 ? "A" : "B");
         await Promise.all(indices.map(async (index, position) => {
             const match = fixtures[index];
-            const sport = sports.indexOf(match.sport);
+            const proposed = next(match, teams[position], batch + index);
+            const move = match.sportState.detectedResult && match.sportState.rankings && match.status === "live"
+                ? ["COMPLETE", {}] : match.status === "live" ? proposed : null;
+            if (!move) return;
             issued.set(match.id + ":" + (match.revision + 1), performance.now());
             expected += audience.filter(viewer => viewer.socket.connected && (!viewer.matchId || viewer.matchId === match.id)).length;
             const commandId = randomUUID();
-            const action = "SCORE:" + scoring[sport];
-            const data = { team: teams[position], delta: 1 };
+            const [action, data] = move;
             const updated = await send(match, auth[index], action, data, commandId);
             commands++;
             if (process.argv.includes("--duplicates")) {
@@ -166,7 +169,7 @@ async function main() {
     latencies.sort((a, b) => a - b);
     const percentile = p => latencies[Math.ceil(latencies.length * p) - 1]?.toFixed(1) ?? null;
     console.log(JSON.stringify({ commands, duplicates, spectatorCount, matchCount, deliveries: received.size,
-        expected, p50Ms: percentile(.5), p95Ms: percentile(.95), elapsedMs: elapsedMs.toFixed(1),
+        expected, p50Ms: percentile(.5), p95Ms: percentile(.95), p99Ms: percentile(.99), elapsedMs: elapsedMs.toFixed(1),
         commandsPerSecond: (commands * 1000 / elapsedMs).toFixed(2), driverCpuUs: process.cpuUsage(cpu),
         driverRssBytes: process.memoryUsage().rss, serverRssBytes: afterServer.rssBytes,
         serverCpuUs: { user: afterServer.cpuUs.user - beforeServer.cpuUs.user,

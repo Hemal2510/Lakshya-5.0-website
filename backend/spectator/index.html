@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Festival score validation</title><link rel="stylesheet" href="/scorekeeper/portal.css">
+<script defer src="/socket.io/socket.io.js"></script><script defer src="/festival-preview/board.js"></script>
+<script defer src="/festival-preview/preview.js"></script></head><body><main>
+<h1>Festival score preview</h1><p id="connection" role="status"></p>
+<label>Fixture status <select id="filter"><option value="">All fixtures</option><option>live</option><option>scheduled</option>
+<option>paused</option><option>completed</option><option>postponed</option><option>cancelled</option></select></label>
+<label>Sport <select id="sport"><option value="">All sports</option></select></label>
+<label>Institution <select id="institution"><option value="">All institutions</option></select></label>
+<section id="fixtures"></section><section id="match"></section><h2>Championship</h2><section id="standings"></section>
+</main></body></html>

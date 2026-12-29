@@ -1,10 +1,9 @@
 const { randomUUID } = require("node:crypto");
 const base = new URL(process.env.TEST_PORTAL_ORIGIN || "http://localhost:5000").origin;
 const database = process.env.TEST_MONGO_URI || "mongodb://127.0.0.1:27017/lakshya_live_synthetic";
-const sports = ["Aquatics", "Athletics", "Basketball", "Cricket", "Football", "Volleyball"];
+const { sports } = require("./sport-simulation");
 const head = { username: "synthetic-head", password: "SyntheticHeadOnly-2026" };
 const volunteer = i => ({ username: "synthetic-scorer-" + i, password: "SyntheticScorerOnly-" + i + "-2026" });
-const scoring = ["RACE_POINT", "RACE_POINT", "BASKETBALL_PTS", "CRICKET_RUN", "FOOTBALL_GOAL", "VOLLEYBALL_PT"];
 function guard() {
     if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) ||
         !/^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/lakshya_live_synthetic$/.test(database) ||
@@ -38,4 +37,4 @@ function rng(seed) {
         return state / 4294967296;
     };
 }
-module.exports = { guard, assertSyntheticServer, base, database, sports, head, volunteer, scoring, request, login, send, rng };
+module.exports = { guard, assertSyntheticServer, base, database, sports, head, volunteer, request, login, send, rng };

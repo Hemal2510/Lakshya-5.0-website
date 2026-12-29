@@ -1,6 +1,6 @@
 require("dotenv").config({ quiet: true });
 
-const SPORTS = ["Aquatics", "Athletics", "Basketball", "Cricket", "Football", "Volleyball"];
+const { SPORTS } = require("../scoring");
 const STATUSES = ["scheduled", "live", "paused", "completed", "cancelled", "postponed"];
 const production = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT || 5000);

@@ -1,15 +1,7 @@
 "use strict";
 const byId = id => document.getElementById(id);
-const sports = ["Aquatics", "Athletics", "Basketball", "Cricket", "Football", "Volleyball"];
-const pads = {
-    Aquatics: [["RACE_POINT", 1, "+1 point"]],
-    Athletics: [["RACE_POINT", 1, "+1 point"]],
-    Basketball: [1, 2, 3].map(n => ["BASKETBALL_PTS", n, "+" + n + " points"]),
-    Cricket: [...[1, 2, 3, 4, 6].map(n => ["CRICKET_RUN", n, "+" + n + " runs"]),
-        ["CRICKET_WICKET", 1, "+1 wicket"], ["CRICKET_BALL", 1, "+1 ball"]],
-    Football: [["FOOTBALL_GOAL", 1, "+1 goal"]],
-    Volleyball: [["VOLLEYBALL_PT", 1, "+1 point"], ["VOLLEYBALL_SET", 1, "+1 set"]],
-};
+const sports = ["Aquatics", "Athletics", "Basketball", "Cricket", "Football", "Volleyball", "Hockey", "Badminton", "Tennis", "Table Tennis", "Squash", "Water Polo"];
+let clockOffset = 0;
 let session, selected, socket, pending, sending = false, undoTarget, currentMatch, accounts = [];
 let fixtureRequest = 0;
 function newId() {
@@ -168,119 +160,169 @@ function renderMatch() {
         return;
     }
     const busy = Boolean(pending);
-    panel.append(el("h2", match.title), el("p", match.venue + " · " + match.status),
-        el("p", "Scheduled " + new Date(match.startsAt).toLocaleString()));
-    const elapsed = el("p");
-    elapsed.id = "elapsed";
-    panel.append(elapsed);
-    showClock();
-    if (busy) {
-        panel.append(el("p", "A command is awaiting confirmation. New actions are held until it is reconciled."),
-            button("Retry pending command", deliver, sending));
+    clockOffset = Date.parse(match.serverTime) - Date.now();
+    festivalBoard.render(panel, match, { clockId: "elapsed", compact: true });
+    if (busy) panel.append(el("p", "Awaiting confirmation. New actions are held."),
+        button("Retry pending command", deliver, sending));
+    if (match.engineVersion !== 2) {
+        panel.append(el("p", "This Phase 1 fixture is read-only. Create a new fixture for Phase 2 scoring."));
+        return;
     }
-    const actions = el("div");
-    actions.className = "actions";
-    const transitions = { scheduled: ["Start match", "START"], live: ["Pause", "PAUSE"], paused: ["Resume", "RESUME"] };
+    const controls = el("div");
+    controls.className = "actions";
+    const transitions = { scheduled: ["Start match", "START"], live: ["Pause match", "PAUSE"], paused: ["Resume match", "RESUME"] };
     const transition = transitions[match.status];
-    if (transition) actions.append(button(transition[0], () => queue(transition[1]), busy));
+    if (transition) controls.append(button(transition[0], () => queue(transition[1]), busy));
     if (["live", "paused"].includes(match.status)) {
-        actions.append(button("Undo last score", () => queue("UNDO", { targetCommandId: undoTarget.commandId }),
+        controls.append(button(match.sport === "Cricket" ? "Undo last delivery or action" : "Undo last action",
+            () => queue("UNDO", { targetCommandId: undoTarget.commandId }),
             busy || undoTarget?.id !== match.id || undoTarget?.revision !== match.revision));
+        controls.append(button("Submit final result", () => {
+            const result = festivalBoard.result(match, match.sportState.detectedResult);
+            if (window.confirm("Submit " + match.title + "? " + result)) queue("COMPLETE");
+        }, busy || !match.sportState.detectedResult));
     }
-    panel.append(actions);
-    for (const team of ["A", "B"]) {
-        const name = match["team" + team] || match.participants?.[team === "A" ? 0 : 1]?.name || team;
-        const score = el("p", name + " · " + match["score" + team]);
-        score.className = "score";
-        panel.append(score);
-        if (match.status !== "live") continue;
-        const group = el("fieldset");
-        group.append(el("legend", name + " scoring"));
-        const controls = el("div");
-        controls.className = "actions";
-        for (const [action, delta, caption] of pads[match.sport] || []) {
-            controls.append(button(caption, () => queue("SCORE:" + action, { team, delta }), busy));
-        }
-        group.append(controls);
-        panel.append(group);
-    }
+    panel.append(controls);
     if (match.status === "live") renderSportDetails(panel, match, busy);
-    if (match.result) panel.append(el("p", "Result: " + (match.result.label ||
-        (match.result.kind === "winner" ? "Side " + match.result.winner + " won" : "Draw"))));
-    if (["live", "paused"].includes(match.status)) {
-        const form = el("form");
-        form.onsubmit = event => event.preventDefault();
-        const result = options(form, "Result", "result", [["A", "Side A won"], ["B", "Side B won"],
-            ["draw", "Draw"], ["manual", "Manual result"]]);
-        const description = field(form, "label", "Result description");
-        description.required = false;
-        description.maxLength = 120;
-        description.parentElement.hidden = true;
-        result.onchange = () => { description.parentElement.hidden = result.value !== "manual"; };
-        const finalize = button("Finalize match", () => {
-            if (result.value === "manual" && !description.value.trim()) return status("Enter a result description.");
-            const choice = result.selectedOptions[0].textContent;
-            if (!window.confirm("Finalize " + match.title + "? Result: " + choice)) return;
-            const value = result.value;
-            queue("COMPLETE", { result: value === "manual" ? { kind: "manual", label: description.value } :
-                value === "draw" ? { kind: "draw" } : { kind: "winner", winner: value } });
-        }, busy);
-        form.append(finalize);
-        panel.append(form);
-    }
     if (session.user.role === "head") renderHeadMatch(panel, match, busy);
+    const details = el("details");
+    details.append(el("summary", "Full score and results"));
+    festivalBoard.render(details, match, { heading: false });
+    panel.append(details);
 }
 function renderSportDetails(panel, match, busy) {
-    const phases = {
-        Cricket: ["Batting side", "CRICKET_BATTING", ["A", "B"], "battingTeam"],
-        Football: ["Phase", "FOOTBALL_HALF", ["1st Half", "2nd Half", "Extra Time", "Penalties"], "half"],
-        Basketball: ["Quarter", "BASKETBALL_QUARTER", ["Q1", "Q2", "Q3", "Q4", "OT"], "quarter"],
-        Volleyball: ["Set", "VOLLEYBALL_CURRENT_SET", [1, 2, 3, 4, 5], "currentSet"],
-    };
-    const phase = phases[match.sport];
-    if (phase) {
-        const [label, action, values, fieldName] = phase;
-        const select = options(panel, label, "phase", values.map(value => [String(value), String(value)]));
-        select.value = String(match.sportState?.[fieldName] ?? values[0]);
-        select.disabled = busy;
-        select.onchange = () => queue("SCORE:" + action, { value: values[select.selectedIndex] });
-    }
-    if (match.sport === "Volleyball") {
-        panel.append(button("Reset current set points", () => {
-            if (window.confirm("Reset the current set points for both sides?")) queue("SCORE:VOLLEYBALL_RESET_SET");
-        }, busy));
-    }
-    if (["Aquatics", "Athletics"].includes(match.sport)) {
-        const form = el("form");
-        form.onsubmit = event => event.preventDefault();
-        for (const [name, label] of [["metricA", "Side A metric"], ["metricB", "Side B metric"], ["round", "Round"]]) {
-            const input = field(form, name, label, "text", match.sportState?.[name] || "");
-            input.maxLength = 24;
-            input.required = false;
+    const s = match.sportState;
+    const command = (label, action, data, disabled = false) =>
+        button(label, () => queue("SCORE:" + action, data), busy || disabled);
+    if (s.periods || s.points) {
+        const shootout = s.phase === "shootout";
+        for (const team of ["A", "B"]) {
+            const group = el("fieldset");
+            group.append(el("legend", festivalBoard.team(match, team)));
+            const actions = el("div");
+            actions.className = "actions";
+            if (shootout) for (const scored of [true, false]) {
+                actions.append(command(scored ? "Shootout goal" : "Missed kick", "KICK", { team, scored },
+                    s.ended || s.shootout.next !== team));
+            } else if (match.sport === "Basketball") {
+                for (const delta of [1, 2, 3]) actions.append(command("+" + delta + " points", "POINT", { team, delta }, s.ended));
+            } else actions.append(command(s.periods ? "+1 goal" : "Point won", "POINT", { team },
+                Boolean(s.ended || s.pending || s.between || s.winner)));
+            group.append(actions);
+            panel.append(group);
         }
-        form.append(button("Save metrics", () => {
-            if (form.reportValidity()) queue("SCORE:RACE_INFO", { value: Object.fromEntries(new FormData(form)) });
+        if (s.periods && !shootout && !s.ended) {
+            panel.append(command("Confirm end of period", "END_PERIOD", {}));
+            if (match.clock.mode !== "off") {
+                panel.append(command(match.clock.startedAt ? "Pause clock" : "Start / resume clock",
+                    match.clock.startedAt ? "CLOCK_PAUSE" : "CLOCK_START", {}));
+                panel.append(button("Reset clock", () => {
+                    if (confirm("Reset this period clock?")) queue("SCORE:CLOCK_RESET");
+                }, busy));
+                numberControl(panel, "Elapsed seconds", "Correct clock", busy, seconds => queue("SCORE:CLOCK_SET", { seconds }));
+            }
+            if (match.sport === "Football") numberControl(panel, "Stoppage seconds", "Set stoppage", busy,
+                seconds => queue("SCORE:STOPPAGE", { seconds }));
+        }
+        if (s.pending) panel.append(command(match.sport === "Volleyball" ? "Confirm set" : "Confirm game", "CONFIRM_GAME", {}));
+        if (s.between && !s.winner) panel.append(command(match.sport === "Volleyball" ? "Start next set" : "Start next game", "NEXT_GAME", {}));
+        return;
+    }
+    if (s.innings) {
+        if (s.outcome) return;
+        if (s.inningsNumber === 1 && !s.innings[0].deliveryCount) for (const team of ["A", "B"]) {
+            panel.append(command(festivalBoard.team(match, team) + " bats first", "BATTING_FIRST", { team }));
+        }
+        const closed = Boolean(s.completion);
+        const actions = el("div"); actions.className = "actions";
+        for (let bat = 0; bat <= 6; bat++) actions.append(command(bat ? String(bat) + (bat === 1 ? " run" : " runs") : "Dot ball",
+            "DELIVERY", { bat }, closed));
+        actions.append(command("Wicket (bowled)", "DELIVERY", { dismissal: "bowled" }, closed),
+            command("Wide", "DELIVERY", { kind: "wide" }, closed), command("No ball", "DELIVERY", { kind: "no-ball" }, closed),
+            command("Bye", "DELIVERY", { extraType: "bye", extras: 1 }, closed),
+            command("Leg bye", "DELIVERY", { extraType: "leg-bye", extras: 1 }, closed));
+        panel.append(actions, command("Confirm innings", "CONFIRM_INNINGS", {}, !closed));
+        const extras = el("details"); extras.append(el("summary", "Delivery details and unusual extras"));
+        const form = el("form"); form.onsubmit = event => event.preventDefault();
+        const kind = options(form, "Delivery", "kind", ["legal", "wide", "no-ball", "penalty"].map(value => [value, value]));
+        const bat = field(form, "bat", "Runs off bat", "number", "0");
+        const amount = field(form, "extras", "Extra completed runs", "number", "0");
+        const type = options(form, "Extra type (leave blank for wides)", "extraType", [["", "None"], ["bye", "Bye"], ["leg-bye", "Leg bye"]]);
+        const penalty = field(form, "penalty", "Penalty runs", "number", "0");
+        const dismissal = options(form, "Dismissal", "dismissal", ["", "bowled", "caught", "lbw", "stumped", "hit-wicket",
+            "run-out", "obstructing", "hit-ball-twice"].map(value => [value, value || "None"]));
+        form.append(button("Record delivery", () => {
+            if (form.reportValidity()) queue("SCORE:DELIVERY", { kind: kind.value, bat: Number(bat.value),
+                extras: Number(amount.value), extraType: type.value || undefined, penalty: Number(penalty.value),
+                dismissal: dismissal.value || undefined });
+        }, busy || closed));
+        extras.append(form); panel.append(extras);
+        return;
+    }
+    if (s.rankings) for (const [index, entrant] of match.participants.entries()) {
+        const current = s.rankings.find(row => row.entrant === index);
+        const form = el("form"); form.onsubmit = event => event.preventDefault();
+        const group = el("fieldset"); group.append(el("legend", entrant.name + " · " + entrant.institution));
+        const state = options(group, "Finish status", "status", ["OK", "DNS", "DNF", "DSQ"].map(value => [value, value]));
+        state.value = current?.status || "OK";
+        const value = field(group, "value", "Official " + match.rules.measure + " (" + match.rules.unit + ")", "number", current?.value ?? "");
+        value.step = "any";
+        value.required = false;
+        group.append(button("Save mark", () => {
+            if (form.reportValidity()) queue("SCORE:MARK", { entrant: index, status: state.value, value: Number(value.value) });
         }, busy));
-        panel.append(form);
+        if (session.user.role === "head" && current?.status === "OK") group.append(button("Override rank", () => {
+            const position = prompt("Official position");
+            const reason = position && prompt("Reason for rank override");
+            if (reason?.trim()) queue("SCORE:RANK_OVERRIDE", { entrant: index, position: Number(position), reason });
+        }, busy));
+        form.append(group); panel.append(form);
     }
 }
+function numberControl(parent, label, caption, busy, act) {
+    const form = el("form"); form.onsubmit = event => event.preventDefault();
+    const value = field(form, "number", label, "number");
+    value.min = "0";
+    form.append(button(caption, () => { if (form.reportValidity()) act(Number(value.value)); }, busy));
+    parent.append(form);
+}
+function reasonCommand(action, caption, busy, extra = {}) {
+    return button(caption, () => {
+        const reason = window.prompt("Official reason");
+        if (reason?.trim()) queue(action, { ...extra, reason });
+    }, busy);
+}
+function jsonEditor(parent, label, object) {
+    const wrapper = el("label", label), editor = el("textarea");
+    editor.rows = 5;
+    editor.value = JSON.stringify(object, null, 2);
+    wrapper.append(editor); parent.append(wrapper);
+    return editor;
+}
+function edited(editor) {
+    try { return JSON.parse(editor.value); } catch { status("Enter valid JSON."); return null; }
+}
 function renderHeadMatch(panel, match, busy) {
-    if (["scheduled", "live", "paused", "postponed"].includes(match.status)) {
-        panel.append(button("Cancel fixture", () => {
-            if (window.confirm("Cancel " + match.title + "?")) queue("CANCEL");
+    const details = el("details");
+    details.append(el("summary", "Official management"));
+    if (match.status === "completed") {
+        if (match.resultStatus === "submitted") details.append(button("Approve official result", () => {
+            if (confirm("Approve this result and recalculate eligible championship points?")) queue("APPROVE");
+        }, busy));
+        details.append(reasonCommand("REOPEN", "Reopen match", busy));
+        if (match.resultStatus !== "disputed") details.append(reasonCommand("DISPUTE", "Mark as disputed", busy));
+        const editor = jsonEditor(details, "Official override", match.result || {});
+        details.append(button("Apply official result", () => {
+            const result = edited(editor);
+            const reason = result && prompt("Reason for official correction");
+            if (reason?.trim()) queue("OFFICIAL_RESULT", { result, reason });
         }, busy));
     }
-    if (["scheduled", "live", "paused"].includes(match.status)) panel.append(button("Postpone fixture", () => queue("POSTPONE"), busy));
-    if (match.status === "postponed") panel.append(button("Return to schedule", () => queue("RESCHEDULE"), busy));
-    if (match.status === "completed") panel.append(button("Reopen match", () => {
-        const reason = window.prompt("Reason for reopening");
-        if (reason?.trim()) queue("REOPEN", { reason });
-    }, busy));
     if (["scheduled", "live", "paused", "postponed"].includes(match.status)) {
-        panel.append(button("Assign scorekeeper", async () => {
+        details.append(button("Assign scorekeeper", async () => {
             const list = accounts.filter(a => a.isActive && a.allowedSports.includes(match.sport));
             const current = accounts.find(a => a.id === match.assignedScorer);
-            const choice = window.prompt("Enter a username to assign, or leave blank to allow sport scorekeepers.\n" +
+            const choice = prompt("Enter a username or leave blank to allow sport scorekeepers.\n" +
                 list.map(a => a.username).join(", "), current?.username || "");
             if (choice === null) return;
             const scorer = list.find(a => a.username === choice.trim());
@@ -288,23 +330,59 @@ function renderHeadMatch(panel, match, busy) {
             try {
                 apply(await api("/api/matches/" + match.id, "PATCH",
                     { expectedRevision: match.revision, assignedScorer: scorer?.id || null }));
-                await refresh();
-                status("Fixture assignment saved.");
+                await refresh(); status("Fixture assignment saved.");
             } catch (err) { showError(err); }
         }, busy));
     }
-    if (["live", "paused"].includes(match.status)) {
-        const form = el("form");
-        form.onsubmit = event => event.preventDefault();
-        const numeric = Object.entries(match.sportState || {}).filter(([, value]) => Number.isInteger(value));
-        const fields = options(form, "Counter to correct", "counter", numeric.map(([name]) => [name, name]));
-        const value = field(form, "value", "Correct value", "number");
-        const reason = field(form, "reason", "Reason for correction");
-        form.append(button("Save correction", () => {
-            if (form.reportValidity()) queue("CORRECT", { field: fields.value, value: Number(value.value), reason: reason.value });
-        }, busy || !numeric.length));
-        panel.append(form);
+    if (["scheduled", "paused"].includes(match.status)) {
+        const editor = jsonEditor(details, "Fixture rules", match.rules);
+        details.append(button("Apply audited rules change", () => {
+            const rules = edited(editor);
+            const reason = rules && prompt("Reason for changing rules");
+            if (reason?.trim()) queue("CHANGE_RULES", { rules, reason });
+        }, busy));
     }
+    if (["live", "paused"].includes(match.status)) {
+        const suggested = match.sportState.detectedResult || (match.sportState.rankings
+            ? { kind: "event", rankings: match.sportState.rankings } : { kind: "winner", winner: "A" });
+        const referee = jsonEditor(details, "Referee result if play cannot produce a result", suggested);
+        details.append(button("Submit referee result", () => {
+            const result = edited(referee);
+            if (!result || !confirm("Submit the referee result for official approval?")) return;
+            const reason = prompt("Official reason for submitting this result");
+            if (reason?.trim()) queue("COMPLETE", { result, reason });
+        }, busy));
+        details.append(button("Amend a prior scoring action", async () => {
+            try {
+                const history = await api("/api/matches/" + match.id + "/history");
+                const actions = history.filter(e => e.action.startsWith("SCORE:"));
+                const revision = Number(prompt("Enter the action revision:\n" +
+                    actions.slice(-12).map(e => e.revision + " " + e.action + " " + JSON.stringify(e.data)).join("\n")));
+                const original = actions.find(e => e.revision === revision);
+                if (!original) return;
+                const raw = prompt("Replacement action data", JSON.stringify(original.data));
+                if (!raw) return;
+                const replacement = JSON.parse(raw);
+                const reason = prompt("Reason for amendment");
+                if (reason?.trim()) queue("AMEND", { targetCommandId: original.commandId, replacement, reason });
+            } catch (err) { status(err.message); }
+        }, busy));
+        if (match.sport === "Cricket") {
+            numberControl(details, "Revised chase target", "Apply revised target", busy, target => {
+                const raw = prompt("Revised overs limit (blank keeps the current limit)");
+                if (raw === null) return;
+                const reason = prompt("Official reason for target revision");
+                if (reason?.trim()) queue("SCORE:REVISE_TARGET", { target, overs: raw ? Number(raw) : undefined, reason });
+            });
+            if (match.status === "live") details.append(reasonCommand("SCORE:CONFIRM_INNINGS", "End interrupted innings", busy));
+        }
+    }
+    if (["scheduled", "live", "paused"].includes(match.status)) details.append(button("Postpone fixture", () => queue("POSTPONE"), busy));
+    if (match.status === "postponed") details.append(button("Return to schedule", () => queue("RESCHEDULE"), busy));
+    if (["scheduled", "live", "paused", "postponed"].includes(match.status)) details.append(button("Cancel fixture", () => {
+        if (confirm("Cancel " + match.title + "?")) queue("CANCEL");
+    }, busy));
+    panel.append(details);
 }
 function queue(action, data = {}) {
     if (pending || !currentMatch) return;
@@ -438,27 +516,121 @@ async function dashboard() {
         panel.append(card);
     }
 }
-function fixtureForm() {
-    const form = el("form");
-    field(form, "title", "Fixture title");
-    options(form, "Sport", "sport", sports.map(sport => [sport, sport]));
-    field(form, "teamA", "Team or participant A");
-    field(form, "teamB", "Team or participant B");
-    field(form, "venue", "Venue");
-    field(form, "startsAt", "Start date and time", "datetime-local");
-    submit(form, "Create fixture");
-    form.onsubmit = async event => {
-        event.preventDefault();
-        const body = Object.fromEntries(new FormData(form));
-        body.startsAt = new Date(body.startsAt).toISOString();
-        try {
-            await api("/api/matches", "POST", body);
-            form.reset();
-            await refresh();
-            status("Fixture created.");
-        } catch (err) { showError(err); }
-    };
-    byId("schedule").replaceChildren(el("h2", "Schedule fixture"), form);
+async function fixtureForm() {
+    const panel = byId("schedule");
+    try {
+        const [institutions, versions, competitions] = await Promise.all([
+            api("/api/institutions"), api("/api/championship/rules"), api("/api/competitions"),
+        ]);
+        if (session?.user.role !== "head") return;
+        const form = el("form");
+        field(form, "title", "Fixture title");
+        const sport = options(form, "Sport", "sport", sports.map(value => [value, value]));
+        const category = field(form, "category", "Category (for example, Women's doubles)");
+        const stage = field(form, "stage", "Round or stage");
+        category.required = stage.required = false;
+        field(form, "venue", "Venue or court");
+        field(form, "startsAt", "Start date and time", "datetime-local");
+        const sides = el("div"); form.append(sides);
+        const editor = jsonEditor(form, "Fixture rules", {});
+        const versionsList = [["", "No championship rule version"], ...versions.map(v => [v._id, v.label])];
+        options(form, "Championship rules", "ruleVersion", versionsList);
+        function roster() {
+            const registered = institutions.flatMap(inst => inst.members.filter(m => m.sport === sport.value)
+                .map(m => [inst._id + ":" + m._id, inst.shortName + " · " + m.name]));
+            sides.replaceChildren();
+            if (["Aquatics", "Athletics"].includes(sport.value)) {
+                const select = options(sides, "Registered entrants (select at least two)", "entrant", registered);
+                select.multiple = true;
+            } else {
+                options(sides, "Side A", "entrantA", registered);
+                options(sides, "Side B", "entrantB", registered);
+            }
+            api("/api/matches/rules/" + encodeURIComponent(sport.value)).then(data => {
+                if (sport.value === data.sport) editor.value = JSON.stringify(data.rules, null, 2);
+            }).catch(showError);
+        }
+        sport.onchange = roster; roster();
+        submit(form, "Create fixture");
+        form.onsubmit = async event => {
+            event.preventDefault();
+            const fields = new FormData(form);
+            const body = Object.fromEntries(fields);
+            const picks = fields.getAll("entrant");
+            if (!picks.length && (fields.get("entrantA") || fields.get("entrantB"))) picks.push(fields.get("entrantA"), fields.get("entrantB"));
+            if (picks.length < 2 || picks.some(value => !value)) return status("Select at least two registered entrants.");
+            body.participants = picks.map(value => {
+                const [institutionId, memberId] = value.split(":");
+                return { institutionId, memberId };
+            });
+            for (const key of ["entrant", "entrantA", "entrantB"]) delete body[key];
+            body.rules = edited(editor);
+            if (!body.rules) return;
+            body.startsAt = new Date(body.startsAt).toISOString();
+            if (!body.ruleVersion) delete body.ruleVersion;
+            try {
+                await api("/api/matches", "POST", body);
+                form.reset(); roster();
+                await refresh(); status("Fixture created.");
+            } catch (err) { showError(err); }
+        };
+        const manage = el("details");
+        manage.append(el("summary", "Institutions, rosters and championship"));
+        const mount = (title, path, setup, convert, method = "POST") => {
+            const sub = el("form");
+            sub.append(el("h3", title));
+            setup(sub);
+            submit(sub, title);
+            sub.onsubmit = async event => {
+                event.preventDefault();
+                try {
+                    const data = Object.fromEntries(new FormData(sub));
+                    const url = typeof path === "function" ? path(data) : path;
+                    const body = convert(data);
+                    if (!body) return;
+                    await api(url, method, body);
+                    await fixtureForm();
+                    status(title + " saved.");
+                } catch (err) { showError(err); }
+            };
+            manage.append(sub);
+        };
+        mount("Register institution", "/api/institutions", sub => {
+            field(sub, "name", "Institution name");
+            field(sub, "shortName", "Short name");
+            field(sub, "logo", "HTTPS logo URL", "url").required = false;
+        }, ({ name, shortName, logo }) => ({ name, shortName, logo: logo || undefined }));
+        if (institutions.length) mount("Register team or participant", data => "/api/institutions/" + data.institutionId + "/members", sub => {
+            options(sub, "Institution", "institutionId", institutions.map(row => [row._id, row.name]));
+            field(sub, "name", "Registered name");
+            options(sub, "Sport", "sport", sports.map(value => [value, value]));
+            options(sub, "Kind", "kind", [["team", "Team or doubles pair"], ["participant", "Participant"]]);
+        }, ({ name, sport, kind }) => ({ name, sport, kind }));
+        let ruleEditor;
+        mount("Save championship rule version", "/api/championship/rules", sub => {
+            ruleEditor = jsonEditor(sub, "Rule version", { label: "", allocations: [], tiebreak: [] });
+        }, () => edited(ruleEditor));
+        mount("Create competition", "/api/competitions", sub => {
+            field(sub, "title", "Competition title");
+            options(sub, "Sport", "sport", sports.map(value => [value, value]));
+            field(sub, "category", "Category");
+            options(sub, "Championship rules", "ruleVersion", versionsList);
+        }, ({title, sport, category, ruleVersion}) => ({ title, sport, category, ruleVersion: ruleVersion || undefined }));
+        if (competitions.length) {
+            let placementEditor;
+            mount("Approve competition placements", data => "/api/competitions/" + data.competition + "/placements", sub => {
+                options(sub, "Competition", "competition", competitions.map(row => [row.id, row.title]));
+                field(sub, "reason", "Official reason");
+                placementEditor = jsonEditor(sub, "Institution IDs and ranks", institutions.slice(0, 2)
+                    .map((row,i) => ({ institutionId: row._id, rank: i + 1 })));
+            }, data => {
+                const placements = edited(placementEditor);
+                return placements && { commandId: newId(), expectedRevision: competitions.find(row => row.id === data.competition).revision,
+                    reason: data.reason, placements };
+            }, "PUT");
+        }
+        panel.replaceChildren(el("h2", "Schedule fixture"), form, manage);
+    } catch (err) { showError(err); }
 }
 async function enter(auth) {
     session = auth;
@@ -507,12 +679,8 @@ byId("logout").onclick = async () => {
     } catch (err) { showError(err); }
 };
 function showClock() {
-    const clock = currentMatch?.clock;
     const output = byId("elapsed");
-    if (!clock || !output) return;
-    const seconds = Math.floor((clock.elapsedMs + (clock.startedAt ?
-        Math.max(0, Date.now() - Date.parse(clock.startedAt)) : 0)) / 1000);
-    output.textContent = "Elapsed " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    if (currentMatch && output) output.textContent = festivalBoard.clock(currentMatch, clockOffset);
 }
 setInterval(showClock, 1000);
 window.addEventListener("online", () => {
