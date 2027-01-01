@@ -1,15 +1,16 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "../components/navbar/Navbar";
 import Footer from "../components/Footer";
 
 import Home from "../pages/Home/home";
-import Legacy from "../pages/Legacy/legacy";
-import Sports from "../pages/Sports/sports";
-import Gallery from "../pages/Gallery/gallery";
-import Team from "../pages/Team/team";
-import Sponsors from "../pages/Sponsors/sponsors";
-import Live from "../pages/Live/live";
+const Legacy = lazy(() => import("../pages/Legacy/legacy"));
+const Sports = lazy(() => import("../pages/Sports/sports"));
+const Gallery = lazy(() => import("../pages/Gallery/gallery"));
+const Team = lazy(() => import("../pages/Team/team"));
+const Sponsors = lazy(() => import("../pages/Sponsors/sponsors"));
+const Live = lazy(() => import("../pages/Live/live"));
 
 export default function AppRoutes() {
     const location = useLocation();
@@ -20,18 +21,20 @@ export default function AppRoutes() {
             <Navbar />
 
             <main className="site-content-layer flex-grow">
-                <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/legacy" element={<Legacy />} />
-                    <Route path="/sports" element={<Sports />} />
-                    <Route path="/gallery" element={<Gallery />} />
-                    <Route path="/team" element={<Team />} />
-                    <Route path="/sponsors" element={<Sponsors />} />
-                    <Route path="/live" element={<Live />} />
-                </Routes>
+                <Suspense fallback={null}>
+                    <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/legacy" element={<Legacy />} />
+                        <Route path="/sports" element={<Sports />} />
+                        <Route path="/gallery" element={<Gallery />} />
+                        <Route path="/team" element={<Team />} />
+                        <Route path="/sponsors" element={<Sponsors />} />
+                        <Route path="/live" element={<Live />} />
+                    </Routes>
+                </Suspense>
             </main>
 
             {!hideFooter && <Footer />}
         </div>
     );
-}
+}

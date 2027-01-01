@@ -6,7 +6,7 @@ const currentPosition = (): Position => ({ left: window.scrollX, top: window.scr
 const jump = (position: Position) => window.scrollTo({ ...position, behavior: "instant" });
 const pathnameKey = (path: string) => path.replace(/\/+$/, "") || "/";
 
-export function scrollIntent(previous: { pathname: string; hash: string } | null,
+function scrollIntent(previous: { pathname: string; hash: string } | null,
     next: { pathname: string; hash: string }, action: string, saved?: Position) {
     const changedPage = previous && pathnameKey(previous.pathname) !== pathnameKey(next.pathname);
     if (previous && action === "POP" && saved) return { position: saved };

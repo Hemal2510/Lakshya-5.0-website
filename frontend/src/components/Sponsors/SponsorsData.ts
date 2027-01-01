@@ -49,7 +49,7 @@ export const PAST_SPONSORS: SponsorItem[] = [
         id: 5,
         name: "Campa Sure",
         desc: "Hydration Partner",
-        src: "/images/sponsors/sponsor_5.jpg",
+        src: "/images/sponsors/sponsor_5.webp",
         tier: "category",
         initials: "CAMPA",
         note: "Official Hydration Partner"
@@ -117,7 +117,7 @@ export const PAST_SPONSORS: SponsorItem[] = [
         id: 1,
         name: "Frontier Ally I",
         desc: "Associate Partner",
-        src: "/images/sponsors/sponsor_1.png",
+        src: "/images/sponsors/sponsor_1.webp",
         tier: "associate",
         initials: "ALLY"
     },

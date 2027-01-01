@@ -31,12 +31,6 @@ export const EmberIndicator: React.FC<EmberIndicatorProps> = ({
     const currentLeftRef = useRef(left);
     const currentWidthRef = useRef(width);
 
-    // Sync positions on initial load
-    useEffect(() => {
-        currentLeftRef.current = left;
-        currentWidthRef.current = width;
-    }, []);
-
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas) return;

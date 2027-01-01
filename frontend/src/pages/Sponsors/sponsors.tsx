@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import sponsorsFrontierBg from "../../assets/sponsors-frontier-bg.jpg";
+import { useEffect } from "react";
+import sponsorsFrontierBg from "../../assets/sponsors-frontier-bg.webp";
 import "./sponsors.css";
 
 /* ============================================================
@@ -41,7 +41,7 @@ const ALL_PAST_SPONSORS: Sponsor[] = [
   {
     name: "Campa Sure",
     role: "ASSOCIATE SPONSOR",
-    logo: "/images/sponsors/sponsor_5.jpg",
+    logo: "/images/sponsors/sponsor_5.webp",
   },
   {
     name: "Pepero",
@@ -77,10 +77,7 @@ const ALL_PAST_SPONSORS: Sponsor[] = [
 ];
 
 export default function SponsorsPage() {
-  const [revealReady, setRevealReady] = useState(false);
-
   useEffect(() => {
-    setRevealReady(true);
     const elements = document.querySelectorAll<HTMLElement>(".sponsors-page .sp-reveal");
 
     if (!("IntersectionObserver" in window)) {
@@ -105,7 +102,7 @@ export default function SponsorsPage() {
   }, []);
 
   return (
-    <main className={`sponsors-page${revealReady ? " is-reveal-ready" : ""}`}>
+    <main className="sponsors-page">
       {/* =========================================================================
           1. CINEMATIC CANYON HORIZON BACKDROP & ATMOSPHERE
       ========================================================================= */}

@@ -8,6 +8,10 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    build: {
+        // A failed external font request must not reject a lazy route import.
+        cssCodeSplit: false,
+    },
     resolve: {
         alias: {
             "@": path.resolve(__dirname, "./src"),

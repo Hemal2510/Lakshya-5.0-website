@@ -5,7 +5,7 @@ export const leadership = {
     overallCoordinator: {
         name: "Mayur Soni",
         role: "Overall Coordinator",
-        photoUrl: "/teams/Mayur.png",
+        photoUrl: "/teams/Mayur.webp",
         socials: {
             instagram: "https://www.instagram.com/soni_mayur08?igsh=azM4dWE3cWxvcXlu",
             linkedin: "https://www.linkedin.com/in/mayur-soni08?utm_source=share_via&utm_content=profile&utm_medium=member_android",
@@ -25,7 +25,7 @@ export const leadership = {
     generalSecretary: {
         name: "Lakshya Shukla",
         role: "General Secretary, Sports",
-        photoUrl: "/teams/LakshyaShukla.png",
+        photoUrl: "/teams/LakshyaShukla.webp",
         socials: {
             instagram: "https://www.instagram.com/lakshya.sl?igsh=ZXRpNW44eHQwcnRw",
             linkedin: "https://www.linkedin.com/in/lakshya-shukla-853542345?utm_source=share_via&utm_content=profile&utm_medium=member_android",

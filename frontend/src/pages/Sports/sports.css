@@ -76,7 +76,7 @@
   position: absolute;
   z-index: -2;
   inset: 0;
-  background-image: url("/images/sports/sports-frontier-bg.jpg");
+  background-image: url("/images/sports/sports-frontier-bg.webp");
   background-position: center 36%;
   background-size: cover;
   filter: saturate(.82) sepia(.18) contrast(1.12) brightness(.88);

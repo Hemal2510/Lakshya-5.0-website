@@ -31,7 +31,7 @@ import photo24 from "../../data/TeamsPhoto/photo24.jpeg";
 import photo25 from "../../data/TeamsPhoto/photo25.jpeg";
 import photo26 from "../../data/TeamsPhoto/photo26.jpeg";
 import photo27 from "../../data/TeamsPhoto/photo27.jpeg";
-import boomtownFrontierBg from "@/assets/gallery-boomtown-bg.jpg";
+import boomtownFrontierBg from "@/assets/gallery-boomtown-bg.webp";
 
 const photos = [
   photo1, photo2, photo3, photo4, photo5,

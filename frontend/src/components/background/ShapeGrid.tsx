@@ -412,7 +412,7 @@ const ShapeGrid: React.FC<ShapeGridProps> = ({
             window.removeEventListener("mousemove", handleMouseMove);
             window.removeEventListener("mouseleave", handleMouseLeave);
         };
-    }, [direction, speed, borderColor, hoverFillColor, squareSize, shape, hoverTrailAmount]);
+    }, [direction, speed, borderColor, hoverFillColor, squareSize, shape, hoverTrailAmount, showGradient, gradientEdgeColor]);
 
     return <canvas ref={canvasRef} className="w-full h-full border-none block"></canvas>;
 };

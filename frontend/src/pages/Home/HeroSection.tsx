@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import frontierBackground from "../../assets/night-cowboy-hero-uhd.webp";
+import mobileFrontierBackground from "../../assets/night-cowboy-hero-1600.webp";
 import "./HeroSection.css";
 import { Link } from "react-router-dom";
 import LakshyaWordmarkVector from "../../components/shared/LakshyaWordmarkVector";
@@ -141,6 +142,8 @@ export default function LakshyaFrontierHero({
         <img
           className="lkh-scene-image"
           src={frontierBackground}
+          srcSet={`${mobileFrontierBackground} 1600w, ${frontierBackground} 2560w`}
+          sizes="(max-width: 767px) 800px, 2560px"
           alt="Frontier Landscape"
           style={{
             transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0) scale(1.12)`,

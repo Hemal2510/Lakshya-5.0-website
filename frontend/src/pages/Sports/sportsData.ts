@@ -72,7 +72,7 @@ export const SPORTS: Sport[] = [
     format: "16 Players / Squad (Men's)",
     description:
       "Pace, pressure, and the search for the winning goal. Official fixtures and tournament information will be published here.",
-    image: "/images/sports/football.jpeg",
+    image: "/images/sports/football.webp",
     imagePosition: "center 52%",
     registrationFee: "₹5,500 / Team",
     prizePool: "₹40,000",
@@ -110,7 +110,7 @@ export const SPORTS: Sport[] = [
     format: "12 Players / Team",
     description:
       "Power at the net and teamwork in every rally. Men's and women's competitions are represented separately in the category label.",
-    image: "/images/sports/vollyball.jpeg",
+    image: "/images/sports/vollyball.webp",
     imagePosition: "center center",
     registrationFee: "₹4,000 (M) · ₹3,500 (W)",
     prizePool: "₹50,000",
@@ -130,7 +130,7 @@ export const SPORTS: Sport[] = [
     format: "12 Players / Team",
     description:
       "Fast breaks, fearless finishes, and the next big play. Follow this page for official competition updates.",
-    image: "/images/sports/basketball.jpeg",
+    image: "/images/sports/basketball.webp",
     imagePosition: "center center",
     registrationFee: "₹4,000 (M) · ₹3,500 (W)",
     prizePool: "₹50,000",
@@ -169,7 +169,7 @@ export const SPORTS: Sport[] = [
     format: "Individual + Relay Events",
     description:
       "Speed, rhythm, and precision in the water. Check back for event categories, schedules, and pool-side updates.",
-    image: "/images/sports/aquatics.jpeg",
+    image: "/images/sports/aquatics.webp",
     imagePosition: "center 48%",
     registrationFee: "₹250–₹900 (Indiv) · ₹500–₹600 (Relay)",
     prizePool: "₹44,000",
@@ -193,7 +193,7 @@ export const SPORTS: Sport[] = [
     format: "Track + Field + Relays",
     description:
       "Every fraction, every stride, every finish line. Official event lists and schedules will be shown here once announced.",
-    image: "/images/sports/atheletics.jpeg",
+    image: "/images/sports/atheletics.webp",
     imagePosition: "center 45%",
     registrationFee: "₹250–₹700 (Indiv) · ₹500–₹600 (Relay)",
     prizePool: "₹62,000",
@@ -216,7 +216,7 @@ export const SPORTS: Sport[] = [
     format: "Singles, Doubles & Mixed Doubles",
     description:
       "Explosive movement and split-second decisions. Official draws, match schedules, and venue details will be added here.",
-    image: "/images/sports/badmiton.jpeg",
+    image: "/images/sports/badmiton.webp",
     imagePosition: "center center",
     registrationFee: "Singles: ₹500–₹600 · Doubles: ₹900–₹1,000",
     prizePool: "₹27,000",
@@ -238,7 +238,7 @@ export const SPORTS: Sport[] = [
     format: "Men's & Women's Singles",
     description:
       "A compact court. Relentless movement. Tactical precision. Return for official match details and competition updates.",
-    image: "/images/sports/squash.jpeg",
+    image: "/images/sports/squash.webp",
     imagePosition: "center center",
     registrationFee: "₹600 (Men) · ₹500 (Women)",
     prizePool: "₹15,000",
@@ -279,7 +279,7 @@ export const SPORTS: Sport[] = [
     format: "Singles & Doubles",
     description:
       "Quick hands, sharp angles, and relentless focus. Official draws and scheduling information will be listed here.",
-    image: "/images/sports/tabletennis.jpeg",
+    image: "/images/sports/tabletennis.webp",
     imagePosition: "center center",
     registrationFee: "Singles: ₹500–₹600 · Doubles: ₹1,000",
     prizePool: "₹20,000",
@@ -319,7 +319,7 @@ export const SPORTS: Sport[] = [
     format: "Weight Categories (Up to 72kg, 81kg, Above 81kg)",
     description:
       "Push your limits, showcase raw strength, and rise to the challenge. Competition rules, weight categories, and schedule details will be announced here.",
-    image: "/images/sports/bodybuilding.jpeg",
+    image: "/images/sports/bodybuilding.webp",
     imagePosition: "center center",
     registrationFee: "₹700 / Entry",
     prizePool: "₹25,000",
@@ -338,7 +338,7 @@ export const SPORTS: Sport[] = [
     format: "Weight Categories (Up to 61kg, 67kg, 73kg, 81kg, Above 81kg)",
     description:
       "Lift with power, master your technique, and push beyond your limits. Competition rules, weight categories, and schedule details will be announced here.",
-    image: "/images/sports/bodybuilding.jpeg",
+    image: "/images/sports/bodybuilding.webp",
     imagePosition: "center center",
     registrationFee: "₹700 / Entry",
     prizePool: "₹25,000",

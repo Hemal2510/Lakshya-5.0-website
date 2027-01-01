@@ -1,7 +1,7 @@
 import "./legacy.css";
 import TimelineSection from "./TimelineSection.tsx";
 import { Trophy, Calendar, Users, Zap } from "lucide-react";
-import legacyFrontierBg from "@/assets/legacy-frontier-bg.jpg";
+import legacyFrontierBg from "@/assets/legacy-frontier-bg.webp";
 
 const stats = [
   {
