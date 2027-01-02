@@ -37,7 +37,7 @@ export const heads: TeamMember[] = [
 
     {
         name: "V Hemal",
-        role: "Web Development Head",
+        role: "Head of Web Development",
         photoUrl: "/images/responsive/committee-hemal-480.webp",
         socials: {
             instagram: "https://www.instagram.com/hemal_2510/",
@@ -47,7 +47,7 @@ export const heads: TeamMember[] = [
 
     {
         name: "Dhruv Singh",
-        role: "Creatives Head",
+        role: "Head of Creatives",
         photoUrl: "/images/responsive/committee-dhruvsingh-480.webp",
         socials: {
             instagram: "https://www.instagram.com/dhruvsingh1414?igsh=cjR5YzZiZnN4djlu",
@@ -56,7 +56,7 @@ export const heads: TeamMember[] = [
     },
     {
         name: "Subhanshu Kumar",
-        role: "Co-Head Creatives",
+        role: "Co-Head of Creatives",
         photoUrl: "/images/responsive/committee-subhanshu-480.webp",
         socials: {
             instagram: "https://www.instagram.com/subhansh_1u493?igsh=YmlwNXlibnhkdWVu",
@@ -65,7 +65,7 @@ export const heads: TeamMember[] = [
     },
     {
         name: "Aryan",
-        role: "Outreach Head",
+        role: "Head of Outreach",
         photoUrl: "/images/responsive/committee-aryan-480.webp",
         socials: {
             instagram: "https://www.instagram.com/aryanpoonia44?utm_source=qr&igsh=cnZnZGtmYTkxa245",
@@ -74,7 +74,7 @@ export const heads: TeamMember[] = [
     },
     {
         name: "Rashi Singh",
-        role: "Marketing Head",
+        role: "Head of Marketing",
         photoUrl: "/images/responsive/committee-rashisingh-480.webp",
         socials: {
             instagram: "https://www.instagram.com/rashi_s2607/",
@@ -83,7 +83,7 @@ export const heads: TeamMember[] = [
     },
     {
         name: "Vidushi Rajhans",
-        role: "Operations and Logistics Head",
+        role: "Head of Operations and Logistics",
         photoUrl: "/images/responsive/committee-vidushi-480.webp",
         socials: {
             instagram: "https://www.instagram.com/vidushirajhans/",
@@ -93,7 +93,7 @@ export const heads: TeamMember[] = [
 
     {
         name: "Mohit Jain",
-        role: "Video Production Co-Head",
+        role: "Co-Head of Video Production",
         photoUrl: "/images/responsive/committee-mohitjain-480.webp",
         socials: {
             instagram: "https://www.instagram.com/mohitjn_64?igsh=Nm1mOXU1OGlsbGVh",
@@ -102,7 +102,7 @@ export const heads: TeamMember[] = [
     },
     {
         name: "Naman V Shetty",
-        role: "Video Production Head",
+        role: "Head of Video Production",
         photoUrl: "/images/responsive/committee-namanshetty-480.webp",
         socials: {
             instagram: "https://www.instagram.com/naman._.shetty/",

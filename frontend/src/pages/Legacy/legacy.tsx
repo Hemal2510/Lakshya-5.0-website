@@ -12,19 +12,19 @@ const stats = [
   },
   {
     icon: <Users size={28} className="text-[#ffd580]" />,
-    value: "2500+",
+    value: "5000+",
     title: "FRONTIER ATHLETES",
     desc: "Brave contenders battling across every competitive arena.",
   },
   {
     icon: <Zap size={28} className="text-[#ffd580]" />,
-    value: "20+",
+    value: "14",
     title: "SPORTING ARENAS",
     desc: "High-stakes showdowns, duels, and championship bouts.",
   },
   {
     icon: <Trophy size={28} className="text-[#ffd580]" />,
-    value: "50+",
+    value: "250+",
     title: "PREMIER INSTITUTES",
     desc: "Contingents enlisting from every corner of the nation.",
   },

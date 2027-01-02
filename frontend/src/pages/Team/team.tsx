@@ -95,9 +95,6 @@ export default function Team() {
               <span className="lk-western-divider-star">★</span>
               <span className="lk-western-divider-line right" />
             </div>
-            <p className="text-[11px] sm:text-xs font-serif italic tracking-[0.2em] text-[#d49b55]/80 uppercase">
-              — COMMANDING CENTRAL INDIA'S LARGEST SPORTS FESTIVAL —
-            </p>
           </div>
 
           {/* Overall Coordinator & Co-Overall Coordinator */}
@@ -147,6 +144,7 @@ export default function Team() {
             <FireSealBadge
               {...leadership.generalSecretary}
               scale={1}
+              photoPosition="center top"
               eyebrow="GENERAL SECRETARY"
             />
           </div>
@@ -158,16 +156,13 @@ export default function Team() {
         <section className="w-full flex flex-col items-center justify-center mb-20 sm:mb-28">
           <div className="text-center mb-10 sm:mb-14">
             <h2 className="lk-section-heading text-xl sm:text-3xl">
-              HEADS AND CO-HEADS
+              HEADS
             </h2>
             <div className="lk-western-divider my-2">
               <span className="lk-western-divider-line" />
               <span className="lk-western-divider-star">✥</span>
               <span className="lk-western-divider-line right" />
             </div>
-            <p className="text-[11px] sm:text-xs font-serif italic tracking-[0.22em] text-[#d49b55]/85 uppercase">
-              — ORCHESTRATING EXPEDITIONS & FRONTIER OPERATIONS —
-            </p>
           </div>
 
           {/* The Spaced Wheel (Desktop Circular Wheel / Mobile Staggered Grid) */}

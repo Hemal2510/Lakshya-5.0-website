@@ -14,6 +14,7 @@ export interface FireSealBadgeProps {
   name?: string;
   role?: string;
   photoUrl?: string;
+  photoPosition?: string;
   socials?: Social;
   scale?: number;
 }
@@ -43,6 +44,7 @@ export default function FireSealBadge({
   photoUrl = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
   socials = DEFAULT_SOCIALS,
   scale = 1,
+  photoPosition,
   eyebrow = "LEADERSHIP DISPATCH",
 }: FireSealBadgeProps) {
   const [first, ...rest] = name.split(" ");
@@ -300,7 +302,7 @@ export default function FireSealBadge({
                   }}
                 >
                   <div style={{ position:"absolute", inset:0, boxShadow:"inset 0 0 14px rgba(0,0,0,0.74)", zIndex:10, pointerEvents:"none" }} />
-                  <img src={photoUrl} alt={name} className="tp-photo-lg" style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+                  <img src={photoUrl} alt={name} className="tp-photo-lg" style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition: photoPosition, display:"block" }} />
                 </div>
               </CardItem>
 
@@ -332,9 +334,6 @@ export default function FireSealBadge({
               <div className="relative z-10" style={{ margin:"4px 0" }}>
                 <p style={{ fontFamily:"Georgia,serif", fontStyle:"italic", fontWeight:700, fontSize:Math.max(10.5, Math.round(12 * scale)), letterSpacing:"0.07em", color:"#3d1a05", margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:240 }}>
                   {role}
-                </p>
-                <p style={{ fontFamily:"Georgia,serif", fontWeight:700, fontSize:8, letterSpacing:"0.18em", color:"rgba(107,56,8,0.88)", textTransform:"uppercase", margin:"3px 0 0" }}>
-                  — CENTRAL INDIA'S LARGEST SPORTS FEST · IIT INDORE —
                 </p>
               </div>
 

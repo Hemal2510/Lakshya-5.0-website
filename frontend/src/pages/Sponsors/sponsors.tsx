@@ -129,10 +129,6 @@ export default function SponsorsPage() {
       ========================================================================= */}
       <section className="sp-hero">
         <div className="sp-hero-inner sp-reveal">
-          <div className="sp-hero-ribbon">
-            <span>★ LAKSHYA 5.0 ALLIES ★</span>
-          </div>
-
           <h1 className="sp-hero-title">OUR PAST SPONSORS</h1>
 
           <div className="sp-divider">

@@ -44,7 +44,7 @@ export default function FireHexBadge({
   photoUrl = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop",
   socials,
   scale = 1,
-  eyebrow = "HEAD OF COMMITTEE",
+  eyebrow,
   presentation = "wheel",
 }: FireHexBadgeProps) {
   const grid = presentation === "grid";
@@ -271,13 +271,13 @@ export default function FireHexBadge({
                 >
                   LAKSHYA 5.0
                 </p>
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginTop:4 }}>
+                {eyebrow && <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginTop:4 }}>
                   <span style={{ height:1, width:14, background:"rgba(80,40,5,0.55)", display:"block" }} />
                   <p style={{ fontFamily:"Georgia,serif", fontWeight:700, fontSize:Math.max(7, Math.round(8 * scale)), letterSpacing:"0.2em", color:"#3d1a05", textTransform:"uppercase", margin:0 }}>
                     {eyebrow}
                   </p>
                   <span style={{ height:1, width:14, background:"rgba(80,40,5,0.55)", display:"block" }} />
-                </div>
+                </div>}
               </div>
 
               {/* ---- PHOTO FRAME ---- */}

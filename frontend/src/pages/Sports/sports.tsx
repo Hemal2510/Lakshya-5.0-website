@@ -146,7 +146,7 @@ export default function SportsPage() {
             </a>
             <a
               className="lk-button lk-button--brochure"
-              href="https://drive.google.com/drive/folders/1VrvI8wOe3RBv1-__jTHQHsO87JPdVRJn"
+              href="https://drive.google.com/drive/folders/1OaK1BVawJ3aaXfD0Um7RE2xOVPBYbhlB"
               target="_blank"
               rel="noopener noreferrer"
             >

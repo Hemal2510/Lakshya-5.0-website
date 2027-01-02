@@ -88,7 +88,6 @@ export default function TeamWheel({
               <FireHexBadge
                 {...member}
                 scale={badgeScale}
-                eyebrow="HEAD OF COMMITTEE"
               />
             </div>
           );
@@ -105,7 +104,6 @@ export default function TeamWheel({
               {...member}
               scale={1.23}
               presentation="grid"
-              eyebrow="HEAD OF COMMITTEE"
             />
           </div>
         ))}

@@ -10,7 +10,7 @@ export default function Venue() {
 
       <div className="western-venue-container">
         <motion.a
-          href="https://maps.google.com/?q=22.5255,75.9200"
+          href="https://www.google.com/maps/place/IIT+Indore+Indoor+Sports+Complex/@22.5297809,75.916784,17.13z/data=!4m14!1m7!3m6!1s0x3962efc88fd7f1ed:0xd6e41cc6370ff6e1!2sIIT+Indore+Indoor+Sports+Complex!8m2!3d22.5298317!4d75.9194996!16s%2Fg%2F11f3rbw343!3m5!1s0x3962efc88fd7f1ed:0xd6e41cc6370ff6e1!8m2!3d22.5298317!4d75.9194996!16s%2Fg%2F11f3rbw343?entry=ttu"
           target="_blank"
           rel="noopener noreferrer"
           initial={{ opacity: 0, y: 25 }}
@@ -27,7 +27,7 @@ export default function Venue() {
           
 {/* Western wanted-poster heading */}
 <div className="trailhead-poster-heading">
-  <span className="trailhead-wanted-title">LAND OF CHAMPIONS</span>
+  <span className="trailhead-wanted-title">LOCATION</span>
   <span className="trailhead-wanted-subtitle">
     OFFICIAL FRONTIER GROUNDS · LAKSHYA 5.0
   </span>
@@ -46,7 +46,7 @@ export default function Venue() {
             </div>
 
             <h2 className="trailhead-title">
-              THE ARENA AT <span>IIT INDORE</span>
+              <span>IIT INDORE</span> INDOOR SPORTS COMPLEX
             </h2>
 
             <p className="trailhead-address">
@@ -64,12 +64,12 @@ export default function Venue() {
 <div className="trailhead-coords-strip">
   <div className="trailhead-coord-box">
     <span className="t-coord-label">LATITUDE</span>
-    <strong className="t-coord-val">22.5255° N</strong>
+    <strong className="t-coord-val">22.5298° N</strong>
   </div>
 
   <div className="trailhead-coord-box">
     <span className="t-coord-label">LONGITUDE</span>
-    <strong className="t-coord-val">75.9200° E</strong>
+    <strong className="t-coord-val">75.9195° E</strong>
   </div>
 
   <div className="trailhead-coord-box">
@@ -82,7 +82,7 @@ export default function Venue() {
             {/* Launch Map Button */}
             <div className="trailhead-map-btn">
               <Compass className="w-4 h-4 text-[#f5b041] group-hover:rotate-45 transition-transform duration-300" />
-              <span>LAUNCH EXPEDITION MAP</span>
+              <span>OPEN IN GOOGLE MAPS</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#f5b041] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </div>
           </div>

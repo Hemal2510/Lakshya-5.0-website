@@ -13,15 +13,15 @@ import photo5 from "../../data/TeamsPhoto/photo5.jpeg";
 import photo6 from "../../data/TeamsPhoto/photo6.jpeg";
 
 const festivalPhotos = [
-  { id: 1, src: "/images/responsive/sports1-1024.webp", srcSet: "/images/responsive/sports1-480.webp 480w, /images/responsive/sports1-1024.webp 1024w", title: "Main Athletic Arena", location: "IIT Indore Grounds" },
-  { id: 2, src: photo1, title: "Clash of Titans", location: "Championship Court" },
-  { id: 3, src: "/images/responsive/sports2-1024.webp", srcSet: "/images/responsive/sports2-480.webp 480w, /images/responsive/sports2-1024.webp 1024w", title: "Spirit of Champions", location: "Track & Field" },
-  { id: 4, src: photo2, title: "Grit & Glory", location: "Indoor Complex" },
-  { id: 5, src: "/images/responsive/sports3-1024.webp", srcSet: "/images/responsive/sports3-480.webp 480w, /images/responsive/sports3-1024.webp 1024w", title: "Unbroken Brotherhood", location: "Arena Central" },
-  { id: 6, src: photo3, title: "Victory Roar", location: "Podium Grounds" },
-  { id: 7, src: photo4, title: "The Deciding Point", location: "Battleground East" },
-  { id: 8, src: photo5, title: "Forged in Passion", location: "Athletic Circle" },
-  { id: 9, src: photo6, title: "Unstoppable Drive", location: "Frontier Arena" },
+  { id: 1, src: "/images/responsive/sports1-1024.webp", srcSet: "/images/responsive/sports1-480.webp 480w, /images/responsive/sports1-1024.webp 1024w", title: "Team Photo" },
+  { id: 2, src: photo1, title: "Badminton" },
+  { id: 3, src: "/images/responsive/sports2-1024.webp", srcSet: "/images/responsive/sports2-480.webp 480w, /images/responsive/sports2-1024.webp 1024w", title: "Team Photo" },
+  { id: 4, src: photo2, title: "Stage Performance" },
+  { id: 5, src: "/images/responsive/sports3-1024.webp", srcSet: "/images/responsive/sports3-480.webp 480w, /images/responsive/sports3-1024.webp 1024w", title: "Badminton" },
+  { id: 6, src: photo3, title: "Volleyball" },
+  { id: 7, src: photo4, title: "Track and Field" },
+  { id: 8, src: photo5, title: "Basketball" },
+  { id: 9, src: photo6, title: "Badminton" },
 ];
 
 export default function About() {
@@ -122,10 +122,9 @@ export default function About() {
             </div>
             <div className="badge-info">
               <div className="badge-stat-num">
-                <CountUp end={4500} suffix="+" />
+                <CountUp end={5000} suffix="+" />
               </div>
               <span className="badge-stat-title">ATHLETES & CONTENDERS</span>
-              <span className="badge-stat-sub">Across 200+ Top Universities</span>
             </div>
           </div>
 
@@ -150,7 +149,7 @@ export default function About() {
             </div>
             <div className="badge-info">
               <div className="badge-stat-num">
-                <CountUp end={200} suffix="+" />
+                <CountUp end={250} suffix="+" />
               </div>
               <span className="badge-stat-title">PREMIER INSTITUTES</span>
               <span className="badge-stat-sub">Nationwide Delegation</span>
@@ -164,7 +163,7 @@ export default function About() {
             </div>
             <div className="badge-info">
               <div className="badge-stat-num">
-                <span>₹4.5L+</span>
+                <span>₹4.8L+</span>
               </div>
               <span className="badge-stat-title">PRIZE POOL & BOUNTY</span>
               <span className="badge-stat-sub">Championship Purse</span>
@@ -178,8 +177,7 @@ export default function About() {
         <div className="western-gallery-block">
           <div className="gallery-header-row">
             <div>
-              <span className="gallery-tag">★ FRONTIER ARCHIVE DISPATCH ★</span>
-              <h3 className="gallery-heading">MOMENTS FORGED IN GLORY</h3>
+              <h3 className="gallery-heading">LAKSHYA IN PHOTOS</h3>
             </div>
 
             {/* Scroll Navigation Arrows */}
@@ -243,7 +241,6 @@ export default function About() {
                   {/* Postcard Label */}
                   <div className="postcard-caption">
                     <h4 className="postcard-title">{item.title}</h4>
-                    <span className="postcard-location">{item.location}</span>
                   </div>
                 </motion.div>
               );
