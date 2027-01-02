@@ -1,4 +1,3 @@
-.lk-saloon-overlay,
 .lk-intro {
   position: fixed;
   inset: 0;
@@ -13,14 +12,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-.lk-saloon-overlay {
-  z-index: 9999;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  background: #07101d;
 }
 
 .lk-saloon-world {
@@ -271,6 +262,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lk-saloon-overlay { display: none; }
   .lk-intro, .lk-intro * { transition: none; }
 }

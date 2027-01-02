@@ -3,7 +3,6 @@ import { Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "../components/navbar/Navbar";
 import Footer from "../components/Footer";
-import SaloonDoorTransition from "../components/transitions/SaloonDoorTransition";
 import IntroVideoOverlay from "../components/transitions/IntroVideoOverlay";
 
 import { INTRO_SEEN_KEY, MUTE_KEY, readPreference, savePreference } from "../components/transitions/preferences";
@@ -35,7 +34,6 @@ export default function AppRoutes() {
                     requestAnimationFrame(() => siteMain.current?.focus({ preventScroll: true }));
                 }} />
             )}
-            <SaloonDoorTransition disabled={showIntro} muted={muted} />
             <div className="relative isolate min-h-screen flex flex-col justify-between" inert={showIntro}>
                 <Navbar />
 
