@@ -242,9 +242,6 @@ export default function LakshyaFrontierHero({
             ))}
           </div>
 
-          <p className="lkh-countdown-footnote">
-            29 JANUARY 2027 ·
-          </p>
         </section>
       </div>
 

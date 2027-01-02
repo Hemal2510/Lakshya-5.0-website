@@ -90,7 +90,7 @@ export default function SportsPage() {
     <main className="lk-sports-page" id="home">
 
       <div className="lk-page-grain" aria-hidden="true" />
-      <div className="lk-header-spacer" aria-hidden="true" style={{ height: "clamp(75px, 7.6vw, 135px)" }} />
+      <div className="lk-header-spacer" aria-hidden="true" />
 
       {/* Western Hero Section */}
       <section className="lk-hero" aria-labelledby="lk-hero-title">
@@ -181,16 +181,11 @@ export default function SportsPage() {
 
       {/* Sports Directory */}
       <section className="lk-sport-directory" id="sports" aria-labelledby="lk-sports-title">
-        <div className="lk-section-topline">
-          <span>✦ CHAPTER II · THE ARENA ROSTER ✦</span>
-          <span>{SPORTS.length} DISCIPLINES · ONE UNYIELDING SPIRIT</span>
-        </div>
-
         <div className="lk-directory-heading">
           <div>
             <p className="lk-eyebrow lk-eyebrow--muted">★ CHOOSE YOUR BATTLEGROUND ★</p>
             <h2 id="lk-sports-title" className="lk-section-heading">
-              CHOOSE <em>YOUR</em><br className="lk-mobile-break" /> ARENA.
+              CHOOSE <em>YOUR</em><br className="lk-mobile-break" /> ARENA
             </h2>
           </div>
 
@@ -313,7 +308,7 @@ export default function SportsPage() {
               <span className="lk-card-corners" aria-hidden="true" />
               <p className="lk-eyebrow lk-eyebrow--muted">★ {selectedSport.categoryLabel} ★</p>
 
-              <h2 id="lk-modal-title">{selectedSport.name.toUpperCase()}<span>.</span></h2>
+              <h2 id="lk-modal-title">{selectedSport.name.toUpperCase()}</h2>
 
               <p className="lk-sport-modal__format">{selectedSport.format}</p>
 

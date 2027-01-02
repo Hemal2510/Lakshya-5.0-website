@@ -231,16 +231,6 @@ export default function About() {
                       loading="lazy"
                     />
                     <div className="postcard-sun-overlay" />
-                    
-                    {/* Corner Stamp */}
-                    <div className="postcard-stamp">
-                      <span>NO. 0{index + 1}</span>
-                    </div>
-                  </div>
-
-                  {/* Postcard Label */}
-                  <div className="postcard-caption">
-                    <h4 className="postcard-title">{item.title}</h4>
                   </div>
                 </motion.div>
               );

@@ -58,7 +58,7 @@ export default function Footer() {
                 {/* Top Decorative Border */}
                 <div className="flex items-center gap-2 max-w-md mx-auto px-2 sm:px-6 mb-1">
                     <span aria-hidden="true" className="flex-1 border-t-[3px] border-double border-[#8a4a22]/70" />
-                    <span className="shrink-0 whitespace-nowrap text-[10px] tracking-[0.25em] font-serif text-[#d49b55] font-bold">★ LAKSHYA 2026 ★</span>
+                    <span className="shrink-0 whitespace-nowrap text-[10px] tracking-[0.25em] font-serif text-[#d49b55] font-bold">★ LAKSHYA ★</span>
                     <span aria-hidden="true" className="flex-1 border-t-[3px] border-double border-[#8a4a22]/70" />
                 </div>
 
@@ -253,7 +253,7 @@ export default function Footer() {
                 ========================================================================= */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-[11px] font-serif text-[#78614e] tracking-wider uppercase">
                     <div>
-                        &copy; 2026-2027 LAKSHYA · IIT INDORE · ALL RIGHTS RESERVED
+                        &copy; LAKSHYA · IIT INDORE · ALL RIGHTS RESERVED
                     </div>
 
                     <div className="flex items-center gap-2 text-[10px] italic text-[#a3683b] tracking-[0.18em]">
