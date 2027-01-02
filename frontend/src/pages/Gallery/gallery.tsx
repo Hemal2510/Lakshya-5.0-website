@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import "./Gallery.css";
 
 import photo1 from "../../data/TeamsPhoto/photo1.jpeg";
@@ -132,15 +132,9 @@ export default function Gallery() {
           HERO SECTION (DAGUERREOTYPE ARCHIVES HEADER)
       ========================================================================= */}
       <div className="gallery-hero relative z-10 px-4">
-        {/* Top Western Badge */}
-        <div className="gallery-badge">
-          <Camera className="w-4 h-4 text-[#ffd580]" />
-          <span>DAGUERREOTYPE ARCHIVES · IIT INDORE</span>
-        </div>
-
         {/* Title */}
         <h1 className="gallery-title">
-          FRONTIER <span className="gold-text">GALLERY</span>
+          <span className="gold-text">GALLERY</span>
         </h1>
 
         {/* Woodcut Decorative Divider */}
@@ -150,10 +144,6 @@ export default function Gallery() {
           <span>════════════</span>
         </div>
 
-        <p className="gallery-desc">
-          A visual chronicle of grit, glory, and unforgettable moments pinned to the frontier wall.
-          Relive the historic memories captured across the proving grounds of Lakshya.
-        </p>
       </div>
 
       {/* =========================================================================
@@ -190,15 +180,6 @@ export default function Gallery() {
           RUSTIC SALOON WOODEN PINBOARD & PUNCHED TINTYPE PHOTOS
       ========================================================================= */}
       <div className="saloon-pinboard-outer">
-        {/* Wooden Board Header Bar */}
-        <div className="pinboard-header-plaque">
-          <div className="pinboard-bracket left" />
-          <span className="pinboard-title">
-            ★ THE FRONTIER PIN-BOARD · ARCHIVED EXPEDITIONS ★
-          </span>
-          <div className="pinboard-bracket right" />
-        </div>
-
         {/* Pinned Photos Masonry Grid */}
         <div className="gallery-grid-wrapper">
           <div className="gallery-masonry">
@@ -248,13 +229,6 @@ export default function Gallery() {
 
                 {/* Bottom Aged Cardstock Caption Plate */}
                 <div className="tintype-caption-plate">
-                  <div className="flex items-center gap-1.5">
-                    <span className="tintype-num font-mono">№ {item.numStr}</span>
-                    <span className="text-[#804a1f] text-xs">·</span>
-                    <span className="text-[10px] text-[#b8956e] font-serif uppercase tracking-wider">
-                      DISPATCH
-                    </span>
-                  </div>
                   <span className="tintype-seal font-serif">★ LAKSHYA ★</span>
                 </div>
               </motion.div>
@@ -289,12 +263,7 @@ export default function Gallery() {
             >
               {/* Lightbox Header Bar */}
               <div className="lightbox-header">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#ffd580]">★</span>
-                  <span id="gallery-lightbox-title" className="lightbox-title">
-                    DISPATCH № {galleryItems[selectedPhotoIndex].numStr} · ARCHIVE INSPECTION
-                  </span>
-                </div>
+                <span id="gallery-lightbox-title" className="sr-only">Lakshya photo viewer</span>
                 <button
                   type="button"
                   data-modal-focus
@@ -343,10 +312,6 @@ export default function Gallery() {
                 </button>
               </div>
 
-              {/* Lightbox Footer Bar */}
-              <div className="lightbox-footer">
-                <span>LAKSHYA 5.0 · IIT INDORE DAGUERREOTYPE ARCHIVE</span>
-              </div>
             </motion.div>
           </Modal>
         )}

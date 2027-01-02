@@ -53,7 +53,7 @@ const timelineData = [
     title: "Lakshya 4.0 – Defy the Odds",
     subtitle: '"The Grand Showdown"',
     description:
-      "Lakshya cemented its status as one of the premier collegiate sporting festivals in the nation, drawing champion contingents from every corner of the country.",
+      "IIT Indore’s annual sports festival drew teams from across the country for its fourth edition.",
     highlights: [
       "2500+ Competing Athletes",
       "20+ High-Stakes Arenas",

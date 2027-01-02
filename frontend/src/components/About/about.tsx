@@ -100,7 +100,7 @@ export default function About() {
         >
           <div className="story-banner-inner">
             <p className="story-lead-text">
-              Lakshya is Central India's grandest sporting spectacle—a legendary proving ground hosted at IIT Indore where thousands of collegiate contenders converge. It is more than competition; it is where passion meets relentless perseverance, where rivalries forge lifelong bonds, and where champions etch their names in history under the open western sky.
+              Lakshya is IIT Indore’s annual sports festival, bringing together thousands of athletes. It is more than competition; it is where passion meets relentless perseverance, where rivalries forge lifelong bonds, and where champions etch their names in history under the open western sky.
             </p>
           </div>
         </motion.div>

@@ -54,7 +54,7 @@ export default function Venue() {
             </p>
 
             <p className="trailhead-desc">
-              Where collegiate champions from premier institutions across the nation converge on the frontier grounds.
+              Where athletes from across the nation converge on the frontier grounds.
             </p>
           </div>
 

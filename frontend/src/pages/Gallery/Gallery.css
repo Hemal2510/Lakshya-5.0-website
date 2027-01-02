@@ -278,11 +278,8 @@
 }
 
 @media (max-width: 560px) {
-    .master-plaque-banner {
-        bottom: 6px;
-        padding: 5px 9px;
-        font-size: clamp(.56rem, 1.95vw, .72rem);
-        letter-spacing: .08em;
+    .master-collage-container {
+        display: none;
     }
 }
 
@@ -544,7 +541,7 @@
 .tintype-caption-plate {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 8px 4px 2px;
 }
 
@@ -603,7 +600,7 @@
     border-bottom: 1.5px solid #6b3812;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
 }
 
 .lightbox-title {

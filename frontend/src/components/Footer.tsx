@@ -104,7 +104,7 @@ export default function Footer() {
                                     </span>
                                 </div>
                                 <p className="font-serif text-xs leading-relaxed text-[#b5a38f] mb-4">
-                                    Central India's premier annual collegiate sports festival hosted by IIT Indore. Bringing together elite athletes from across the nation to celebrate grit, glory, and sportsmanship.
+                                    IIT Indore’s annual sports festival brings together athletes from across the nation to celebrate grit, glory, and sportsmanship.
                                 </p>
                             </div>
 
