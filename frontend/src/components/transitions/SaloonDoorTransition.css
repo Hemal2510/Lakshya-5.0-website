@@ -196,22 +196,20 @@
 
 .lk-intro-enter[aria-busy="true"] { cursor: progress; }
 .lk-intro-enter:focus-visible,
+.lk-intro-skip:focus-visible,
 .lk-intro-mute:focus-visible {
   outline: 2px solid #ffe4ad;
   outline-offset: 6px;
 }
 
+.lk-intro-skip,
 .lk-intro-mute {
   position: absolute;
   right: max(1.25rem, env(safe-area-inset-right));
-  bottom: max(1.25rem, env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
   color: #f3d79f;
   border: 1px solid rgba(212, 168, 83, 0.5);
-  border-radius: 50%;
   background: rgba(9, 17, 33, 0.88);
   backdrop-filter: blur(6px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
@@ -219,6 +217,22 @@
   transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
 }
 
+.lk-intro-skip {
+  top: max(1.25rem, env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.lk-intro-mute {
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.lk-intro-skip:hover,
 .lk-intro-mute:hover {
   border-color: rgba(243, 215, 159, 0.9);
   background: rgba(20, 34, 54, 0.95);

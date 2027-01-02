@@ -15,9 +15,15 @@ const Team = lazy(() => import("../pages/Team/team"));
 const Sponsors = lazy(() => import("../pages/Sponsors/sponsors"));
 const Live = lazy(() => import("../pages/Live/live"));
 
+const MOBILE_INTRO_BYPASS = "(max-width: 760px), (hover: none) and (pointer: coarse)";
+
 export default function AppRoutes() {
     const location = useLocation();
-    const [showIntro, setShowIntro] = useState(() => location.pathname === "/" && !readPreference(INTRO_SEEN_KEY));
+    const [showIntro, setShowIntro] = useState(() =>
+        location.pathname === "/" &&
+        !window.matchMedia(MOBILE_INTRO_BYPASS).matches &&
+        !readPreference(INTRO_SEEN_KEY)
+    );
     const [muted, setMuted] = useState(() => readPreference(MUTE_KEY));
     const siteMain = useRef<HTMLElement>(null);
     const hideFooter = ["/live"].includes(location.pathname);

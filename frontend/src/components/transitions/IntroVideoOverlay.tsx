@@ -33,6 +33,13 @@ export default function IntroVideoOverlay({ muted, toggleMute, onComplete }: Pro
     timeout.current = window.setTimeout(onComplete, prefersReducedMotion() ? 0 : 760);
   }
 
+  function skipIntro() {
+    currentPhase.current = "handover";
+    window.clearTimeout(timeout.current);
+    videoRef.current?.pause();
+    onComplete();
+  }
+
   function handleEnter() {
     const video = videoRef.current;
     if (!video || currentPhase.current !== "entrance") return;
@@ -129,6 +136,9 @@ export default function IntroVideoOverlay({ muted, toggleMute, onComplete }: Pro
       <div className="lk-intro-copy" aria-hidden="true">
         <p className="lk-intro-hint">Tap the doors to enter</p>
       </div>
+      <button className="lk-intro-skip" type="button" onClick={skipIntro} disabled={phase === "handover"}>
+        Skip intro
+      </button>
       <button ref={muteButton} className="lk-intro-mute" type="button" onClick={toggleMute} aria-label="Mute site audio"
         aria-pressed={muted} disabled={phase === "handover"}>
         {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
