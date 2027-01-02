@@ -1,8 +1,12 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "../components/navbar/Navbar";
 import Footer from "../components/Footer";
+import SaloonDoorTransition from "../components/transitions/SaloonDoorTransition";
+import IntroVideoOverlay from "../components/transitions/IntroVideoOverlay";
+
+import { INTRO_SEEN_KEY, MUTE_KEY, readPreference, savePreference } from "../components/transitions/preferences";
 
 import Home from "../pages/Home/home";
 const Legacy = lazy(() => import("../pages/Legacy/legacy"));
@@ -14,27 +18,43 @@ const Live = lazy(() => import("../pages/Live/live"));
 
 export default function AppRoutes() {
     const location = useLocation();
+    const [showIntro, setShowIntro] = useState(() => location.pathname === "/" && !readPreference(INTRO_SEEN_KEY));
+    const [muted, setMuted] = useState(() => readPreference(MUTE_KEY));
+    const siteMain = useRef<HTMLElement>(null);
     const hideFooter = ["/live"].includes(location.pathname);
 
     return (
-        <div className="relative isolate min-h-screen flex flex-col justify-between">
-            <Navbar />
+        <>
+            {showIntro && (
+                <IntroVideoOverlay muted={muted} toggleMute={() => {
+                    savePreference(MUTE_KEY, !muted);
+                    setMuted(!muted);
+                }} onComplete={() => {
+                    savePreference(INTRO_SEEN_KEY, true);
+                    setShowIntro(false);
+                    requestAnimationFrame(() => siteMain.current?.focus({ preventScroll: true }));
+                }} />
+            )}
+            <SaloonDoorTransition disabled={showIntro} muted={muted} />
+            <div className="relative isolate min-h-screen flex flex-col justify-between" inert={showIntro}>
+                <Navbar />
 
-            <main className="site-content-layer flex-grow">
-                <Suspense fallback={null}>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/legacy" element={<Legacy />} />
-                        <Route path="/sports" element={<Sports />} />
-                        <Route path="/gallery" element={<Gallery />} />
-                        <Route path="/team" element={<Team />} />
-                        <Route path="/sponsors" element={<Sponsors />} />
-                        <Route path="/live" element={<Live />} />
-                    </Routes>
-                </Suspense>
-            </main>
+                <main ref={siteMain} tabIndex={-1} className="site-content-layer flex-grow">
+                    <Suspense fallback={null}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/legacy" element={<Legacy />} />
+                            <Route path="/sports" element={<Sports />} />
+                            <Route path="/gallery" element={<Gallery />} />
+                            <Route path="/team" element={<Team />} />
+                            <Route path="/sponsors" element={<Sponsors />} />
+                            <Route path="/live" element={<Live />} />
+                        </Routes>
+                    </Suspense>
+                </main>
 
-            {!hideFooter && <Footer />}
-        </div>
+                {!hideFooter && <Footer />}
+            </div>
+        </>
     );
 }
