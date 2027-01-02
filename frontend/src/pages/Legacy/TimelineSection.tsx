@@ -20,7 +20,7 @@ const timelineData = [
   {
     year: "2024",
     season: 2,
-    title: "Lakshya 2.0 – Rise Together",
+    title: "Lakshya 2.0 – Embrace the Chase",
     subtitle: '"United on the Frontier"',
     description:
       "Lakshya expanded across the state line with fierce rivalries, larger delegations, and legendary sporting battles etched into memory on and off the arena grounds.",
@@ -35,7 +35,7 @@ const timelineData = [
   {
     year: "2025",
     season: 3,
-    title: "Lakshya 3.0 – Beyond Limits",
+    title: "Lakshya 3.0 – Ignite the Spirit",
     subtitle: '"Forging New Horizons"',
     description:
       "The festival scaled unmatched peaks with record-shattering registrations, ironclad grit, and relentless competitive fire across every duel and championship bout.",
@@ -50,7 +50,7 @@ const timelineData = [
   {
     year: "2026",
     season: 4,
-    title: "Lakshya 4.0 – Ignite the Legacy",
+    title: "Lakshya 4.0 – Defy the Odds",
     subtitle: '"The Grand Showdown"',
     description:
       "Lakshya cemented its status as one of the premier collegiate sporting festivals in the nation, drawing champion contingents from every corner of the country.",

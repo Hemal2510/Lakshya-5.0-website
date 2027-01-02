@@ -204,11 +204,6 @@ export default function LakshyaFrontierHero({
           </div>
 
 
-          <p className="lkh-description lkh-reveal lkh-delay-2">
-            A new frontier. A thousand stories. One unrelenting spirit.
-            Get ready for Central India’s biggest celebration of sport.
-          </p>
-
           <div className="lkh-actions lkh-reveal lkh-delay-3">
             <Link
             className="lkh-action lkh-action-primary"

@@ -56,10 +56,10 @@ export default function Footer() {
             ========================================================================= */}
             <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Top Decorative Border */}
-                <div className="flex justify-between items-center max-w-md mx-auto px-6 mb-1 text-[#8a4a22]/70 text-xs">
-                    <span>═════════════</span>
-                    <span className="text-[10px] tracking-[0.25em] font-serif text-[#d49b55] font-bold">★ LAKSHYA 2026 ★</span>
-                    <span>═════════════</span>
+                <div className="flex items-center gap-2 max-w-md mx-auto px-2 sm:px-6 mb-1">
+                    <span aria-hidden="true" className="flex-1 border-t-[3px] border-double border-[#8a4a22]/70" />
+                    <span className="shrink-0 whitespace-nowrap text-[10px] tracking-[0.25em] font-serif text-[#d49b55] font-bold">★ LAKSHYA 2026 ★</span>
+                    <span aria-hidden="true" className="flex-1 border-t-[3px] border-double border-[#8a4a22]/70" />
                 </div>
 
                 {/* Header Badge & Title */}

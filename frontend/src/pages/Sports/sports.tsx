@@ -140,18 +140,13 @@ export default function SportsPage() {
             <span />
           </div>
 
-          <p className="lk-hero__copy">
-            {SPORTS.length} disciplines across the frontier. The early mornings, the relentless drills,
-            and the fierce pursuit of triumph. This is where legends stake their claim.
-          </p>
-
           <div className="lk-hero__actions">
             <a className="lk-button lk-button--gold" href="#sports">
               EXPLORE THE ARENAS <ArrowDown />
             </a>
             <a
               className="lk-button lk-button--brochure"
-              href="https://drive.google.com/file/d/12_z1HvkFv3SMeAcJ_2W0jndfvdNzsiX7/view"
+              href="https://drive.google.com/drive/folders/1VrvI8wOe3RBv1-__jTHQHsO87JPdVRJn"
               target="_blank"
               rel="noopener noreferrer"
             >
