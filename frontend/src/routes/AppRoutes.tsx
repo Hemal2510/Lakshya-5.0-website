@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { createPortal } from "react-dom";
 
 import Navbar from "../components/navbar/Navbar";
 import Footer from "../components/Footer";
@@ -41,7 +42,7 @@ export default function AppRoutes() {
                 }} />
             )}
             <div className="relative isolate min-h-screen flex flex-col justify-between" inert={showIntro}>
-                <Navbar />
+                {!showIntro && createPortal(<Navbar />, document.body)}
 
                 <main ref={siteMain} tabIndex={-1} className="site-content-layer flex-grow">
                     <Suspense fallback={null}>

@@ -453,6 +453,10 @@
   color: #fff6e5;
   letter-spacing: -.03em;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(180deg, #fff3c9 0%, #e9c77c 30%, #b77932 70%, #fff0bd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .stat-title {
@@ -583,7 +587,7 @@
 
 .timeline-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 120px 1fr;
   gap: 36px;
   align-items: center;
   padding: 38px 0;
@@ -591,6 +595,10 @@
   margin: 0 auto;
   position: relative;
   z-index: 3;
+}
+
+.timeline-row.reverse {
+  grid-template-columns: 1fr 120px 1fr;
 }
 
 .timeline-row.reverse .timeline-video {
@@ -823,15 +831,22 @@
   padding: 36px 30px;
   width: 100%;
   max-width: 520px;
+  min-height: 400px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-radius: 8px;
-  background: #151920;
-  border: 1px solid #414653;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(145deg, #24140a 0%, #170d06 60%, #0d0603 100%);
+  border: 1.5px solid rgba(227, 184, 109, 0.45);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.88), 0 0 20px rgba(180, 100, 30, 0.12), inset 0 1px 0 rgba(255, 220, 150, 0.2);
   backdrop-filter: blur(14px);
   transition: all 0.45s ease;
+}
+
+.content-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffd580;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.95), 0 0 30px rgba(227, 184, 109, 0.28);
 }
 
 .content-card:hover .lk-card-corners {
@@ -895,10 +910,13 @@
   line-height: 1.25;
 }
 
-.dispatch-year {
-  color: #c7b299;
-  font-size: 0.9rem;
-  margin-bottom: 8px;
+.dispatch-subtitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #ffd580;
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
 }
 
 .dispatch-desc {
@@ -1071,11 +1089,13 @@
 
   .timeline-row,
   .timeline-row.reverse {
+    grid-template-columns: 1fr 100px 1fr;
     gap: 24px;
     padding: 28px 0;
   }
 
   .content-card {
+    min-height: 380px;
     padding: 30px 22px;
   }
 }

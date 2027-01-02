@@ -90,7 +90,6 @@ export default function SportsPage() {
     <main className="lk-sports-page" id="home">
 
       <div className="lk-page-grain" aria-hidden="true" />
-      <div className="lk-header-spacer" aria-hidden="true" />
 
       {/* Western Hero Section */}
       <section className="lk-hero" aria-labelledby="lk-hero-title">
@@ -183,15 +182,11 @@ export default function SportsPage() {
       <section className="lk-sport-directory" id="sports" aria-labelledby="lk-sports-title">
         <div className="lk-directory-heading">
           <div>
-            <p className="lk-eyebrow lk-eyebrow--muted">★ CHOOSE YOUR BATTLEGROUND ★</p>
             <h2 id="lk-sports-title" className="lk-section-heading">
               CHOOSE <em>YOUR</em><br className="lk-mobile-break" /> ARENA
             </h2>
           </div>
 
-          <p className="lk-directory-heading__copy">
-            From the opening sprint to the championship standoff, every discipline tests your endurance, skill, and iron resolve. Find your arena and carve your name.
-          </p>
         </div>
 
         <div className="lk-directory-tools">
