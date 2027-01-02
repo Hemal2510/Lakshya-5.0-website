@@ -25,7 +25,7 @@ export const leadership = {
     generalSecretary: {
         name: "Lakshya Shukla",
         role: "General Secretary, Sports",
-        photoUrl: "/teams/LakshyaShukla.webp",
+        photoUrl: "/teams/LakshyaShukla.jpeg",
         socials: {
             instagram: "https://www.instagram.com/lakshya.sl?igsh=ZXRpNW44eHQwcnRw",
             linkedin: "https://www.linkedin.com/in/lakshya-shukla-853542345?utm_source=share_via&utm_content=profile&utm_medium=member_android",
